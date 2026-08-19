@@ -56,16 +56,19 @@ const Container = styled.div`
       padding: 4.5rem 1.33rem;
     }
     .title {
-      grid-column: 1/ 5;
-      @media (max-width: 1200px) {
-        grid-column: 1/ 4;
-        font-size: var(--headline-1);
-        line-height: var(--lineheight);
+      grid-column: 1 / -1;
+      grid-row: 1;
+      text-align: center;
+      margin-bottom: 4.44rem;
+      overflow-wrap: normal;
+
+      p {
+        font-size: inherit;
       }
+
       @media (max-width: 680px) {
-        text-align: center;
-        font-size: var(--headline-1);
-        margin-bottom: 50px;
+        font-size: clamp(2.75rem, 14vw, var(--headline-1));
+        margin-bottom: 3rem;
       }
     }
     h1 p {
@@ -73,6 +76,12 @@ const Container = styled.div`
     }
     .bodyDesc {
       grid-column: 5/9;
+      grid-row: 2;
+
+      p + p {
+        margin-top: 1.33rem;
+      }
+
       @media (max-width: 1200px) {
         grid-column: 4/ 10;
       }
