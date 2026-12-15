@@ -27,6 +27,8 @@ export default function SinglePostPage({ data: { articulo, sanitySettingsPage },
       }
 
 
+    const coverImage = getImage(articulo.imagenDeCover?.asset);
+    const portraitCover = articulo.cover === 'conThumbnail' && coverImage?.height > coverImage?.width;
     const publicationDate = `${n(dia)}.${n(month)}.${n(year)}`;
 
       const [bar, setBar] = useState(false);
@@ -36,12 +38,12 @@ export default function SinglePostPage({ data: { articulo, sanitySettingsPage },
             <Seo title={articulo.seo.title} description={articulo.seo.description} image={articulo.seo.image.asset.url} />
             <ProjectContainer $navSize={sanitySettingsPage?.navSize}>
                 <div className={`container ${articulo.cover}`}>
-                    <div className='hero'>
+                    <div className={portraitCover ? 'hero portrait-cover' : 'hero'}>
                         <div className='image'>
                             <GatsbyImage
                                     style={{ height: "100%", width: "100%" }}
                                     objectFit={articulo.cover === 'conThumbnail' ? 'contain' : undefined}
-                                    image={articulo.imagenDeCover ? getImage(articulo.imagenDeCover.asset) : ''}
+                                    image={coverImage}
                                     alt={articulo.imagenDeCover ? articulo.imagenDeCover.alt : ''}
                                 />
                         </div>
@@ -484,15 +486,44 @@ const ProjectContainer = styled.section`
         .hero {
             display: flex;
             align-items: center;
+            @media (min-width: 651px) {
+                --cover-available-height: calc(100vh - var(--cover-header-height) - 50px);
+                &:not(.portrait-cover) {
+                    box-sizing: border-box;
+                    // The bottom rule and the closed curtain share the same pixel.
+                    min-height: calc(var(--cover-available-height) + 1px);
+                    border-block: 1px solid black;
+                }
+                &.portrait-cover {
+                    position: relative;
+                    // Paint the rules without changing the original cover geometry.
+                    &::before, &::after {
+                        content: '';
+                        position: absolute;
+                        inset-inline: 0;
+                        height: 1px;
+                        background: black;
+                        pointer-events: none;
+                        z-index: 1;
+                    }
+                    &::before { top: 0; }
+                    &::after { top: 100%; }
+                    .image {
+                        align-self: flex-start;
+                        .gatsby-image-wrapper {
+                            max-height: var(--cover-available-height);
+                        }
+                    }
+                }
+            }
             @media (max-width: 650px) {
                 flex-direction: column-reverse;
             }
             .image {
                 width: 50%;
                 @media (min-width: 651px) {
-                    align-self: flex-start;
                     .gatsby-image-wrapper {
-                        max-height: calc(100vh - var(--cover-header-height) - 50px);
+                        max-height: max(0px, calc(var(--cover-available-height) - 1px));
                         img {
                             object-fit: contain;
                         }
