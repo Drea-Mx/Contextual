@@ -7,7 +7,7 @@ import Modules from '../components/modules/Modules';
 import ProgressBar from "react-progressbar-on-scroll";
 import Seo from "../components/layout/seo"
 
-export default function SinglePostPage({ data: { articulo } }) {
+export default function SinglePostPage({ data: { articulo, sanitySettingsPage } }) {
 
 
     let dt = new Date(articulo.fecha)
@@ -32,12 +32,13 @@ export default function SinglePostPage({ data: { articulo } }) {
     return (
         <Layout>
             <Seo title={articulo.seo.title} description={articulo.seo.description} image={articulo.seo.image.asset.url} />
-            <ProjectContainer>
+            <ProjectContainer $navSize={sanitySettingsPage?.navSize}>
                 <div className={`container ${articulo.cover}`}>
                     <div className='hero'>
                         <div className='image'>
                             <GatsbyImage
                                     style={{ height: "100%", width: "100%" }}
+                                    objectFit={articulo.cover === 'conThumbnail' ? 'contain' : undefined}
                                     image={articulo.imagenDeCover ? getImage(articulo.imagenDeCover.asset) : ''}
                                     alt={articulo.imagenDeCover ? articulo.imagenDeCover.alt : ''}
                                 />
@@ -45,7 +46,7 @@ export default function SinglePostPage({ data: { articulo } }) {
                         <div className='text'>
                             <div className='data'>
                                 <p className='fecha meta'>
-                                    <span><p>{articulo.categoria.title}</p></span>
+                                    <span>{articulo.categoria.title}</span>
                                     <span>{`${n(dia)}.${n(month)}.${n(year)}`}</span>
                                 </p>
                                 <h1 className='headline-2'>{articulo.title}</h1>
@@ -464,6 +465,11 @@ const ProjectContainer = styled.section`
     }
 
     .container.conThumbnail {
+        --cover-header-height: 60px;
+        padding-top: var(--cover-header-height);
+        @media (max-width: 680px) {
+            --cover-header-height: ${({ $navSize }) => $navSize ?? 60}px;
+        }
         .hero {
             display: flex;
             align-items: center;
@@ -472,6 +478,15 @@ const ProjectContainer = styled.section`
             }
             .image {
                 width: 50%;
+                @media (min-width: 651px) {
+                    align-self: flex-start;
+                    .gatsby-image-wrapper {
+                        max-height: calc(100vh - var(--cover-header-height) - 50px);
+                        img {
+                            object-fit: contain;
+                        }
+                    }
+                }
                 @media (max-width: 650px) {
                     width: 100%;
                 }
@@ -483,7 +498,7 @@ const ProjectContainer = styled.section`
                 width: 50%;
                 @media (max-width: 650px) {
                     width: 100%;
-                    padding: 2.66rem 1.33rem 1.33rem;
+                    padding: 0 1.33rem 1.33rem;
                 }
                 p {
                     letter-spacing: 2px;
@@ -752,6 +767,9 @@ const RelatedPost = styled.section`
 
 export const query = graphql`
     query($slug: String!){
+        sanitySettingsPage {
+            navSize
+        }
         articulo: sanityArticulosPage(slug: {
 		current: {eq: $slug} }){
             title

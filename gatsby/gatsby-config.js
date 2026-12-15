@@ -41,9 +41,8 @@ module.exports = {
     options: {
       "projectId": "emwh2ijw",
       "dataset": "production",
-      token: process.env.SANITY_TOKEN,
       watchMode: false,
-      overlayDrafts: true, 
+      overlayDrafts: false,
     }
   }, "gatsby-plugin-styled-components", "gatsby-plugin-gatsby-cloud", "gatsby-plugin-image", "gatsby-plugin-react-helmet", "gatsby-plugin-sitemap", {
     resolve: 'gatsby-plugin-manifest',
