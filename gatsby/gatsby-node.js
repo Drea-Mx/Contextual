@@ -1,4 +1,5 @@
 const path = require('path');
+const verifyPublic = require('./scripts/verify-public');
 
 async function turnPostsIntoPages({graphql, actions}) {
   // 1. Get a template for this page
@@ -104,8 +105,15 @@ exports.createPages = async (params) => {
     ])
 }
 exports.onCreateWebpackConfig = ({ actions, loaders }) => {
-  const path = require('path');
   actions.setWebpackConfig({
+    resolve: {
+      // The locked legacy peer layout nests react-is under prop-types.
+      fallback: {
+        'react-is$': require.resolve('react-is', {
+          paths: [path.dirname(require.resolve('prop-types'))],
+        }),
+      },
+    },
     module: {
       rules: [
         {
@@ -120,4 +128,10 @@ exports.onCreateWebpackConfig = ({ actions, loaders }) => {
       ],
     },
   });
+};
+
+// Run for both direct Gatsby builds and npm run build.
+exports.onPostBuild = ({ reporter }) => {
+  const count = verifyPublic(path.resolve('public'));
+  reporter.info(`[published-only] Verified ${count} files in public/`);
 };
