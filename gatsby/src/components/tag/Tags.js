@@ -4,36 +4,37 @@ import { XMasonry, XBlock } from "react-xmasonry";
 import { Link } from 'gatsby';
 import ProyectoTag from './ProyectoTag';
 
-const Tags = ( {data: { tag, proyectos, categorias } }) => {
+const Tags = ( {data: { tag, proyectos, categorias }, label = 'Categoría', authorListing = false }) => {
 
     const containerRef = useRef(null);
-    const [columnWidth, setColumnWidth] = useState(400);
+    const [{ columnWidth, singleColumn }, setGrid] = useState({ columnWidth: 400, singleColumn: false });
 
     useEffect(() => {
       function handleResize() {
         if (!containerRef.current) return;
         const w = containerRef.current.offsetWidth;
-        setColumnWidth(Math.floor(w / 4));
+        const compact = authorListing && w < 640;
+        setGrid({ columnWidth: Math.max(1, Math.floor(w / (compact ? 1 : 4))), singleColumn: compact });
       }
       handleResize();
       window.addEventListener("resize", handleResize);
       return () => window.removeEventListener("resize", handleResize);
-    }, []);
+    }, [authorListing]);
 
     return(
         <CategoriasContainer ref={containerRef}>
             <ProyectosContainer targetBlockWidth={columnWidth} responsive={false}>
-                <XBlock width={2}>
+                <XBlock width={singleColumn ? 1 : 2}>
                     <div className='hero'>
-                        <h3 className='meta'>Categoría</h3>
+                        <h3 className='meta'>{label}</h3>
                         <div className='title'>
                             <h1 className='headline-2'>{tag.title}</h1>
                         </div>
                     </div>
                 </XBlock>
                 {proyectos.nodes.map(( proyecto ) => (
-                    <XBlock width={proyecto.destacado ? '2' : '1'}>
-                        <ProyectoTag key={proyecto._id} node={proyecto} />
+                    <XBlock key={proyecto._id} width={proyecto.destacado && !singleColumn ? '2' : '1'}>
+                        <ProyectoTag node={proyecto} />
                     </XBlock>
                 ))}
             </ProyectosContainer>

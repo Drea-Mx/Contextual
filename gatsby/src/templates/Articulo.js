@@ -7,7 +7,7 @@ import Modules from '../components/modules/Modules';
 import ProgressBar from "react-progressbar-on-scroll";
 import Seo from "../components/layout/seo"
 
-export default function SinglePostPage({ data: { articulo, sanitySettingsPage } }) {
+export default function SinglePostPage({ data: { articulo, sanitySettingsPage }, pageContext: { authorPaths = {} } = {} }) {
 
 
     let dt = new Date(articulo.fecha)
@@ -26,6 +26,8 @@ export default function SinglePostPage({ data: { articulo, sanitySettingsPage } 
         return `${num}`.padStart(len, '0');
       }
 
+
+    const publicationDate = `${n(dia)}.${n(month)}.${n(year)}`;
 
       const [bar, setBar] = useState(false);
 
@@ -47,7 +49,7 @@ export default function SinglePostPage({ data: { articulo, sanitySettingsPage } 
                             <div className='data'>
                                 <p className='fecha meta'>
                                     <span>{articulo.categoria.title}</span>
-                                    <span>{`${n(dia)}.${n(month)}.${n(year)}`}</span>
+                                    <span>{publicationDate}</span>
                                 </p>
                                 <h1 className='headline-2'>{articulo.title}</h1>
                                 <h2 className='headline-5'>{articulo.headline}</h2>
@@ -135,17 +137,26 @@ export default function SinglePostPage({ data: { articulo, sanitySettingsPage } 
                     <div className='bot'>
                         <div className='cont'>
                             <div className='left'>
-                                <p className='autor meta'>Escrito Por</p>
-                                <div className='autores'>
-                                    {articulo.autor.map(( autor ) => {
-                                        return (
-                                            <p key={autor._id} className='autorDesc'><strong>{autor.title}</strong>{autor.descripcionAutor}</p>
-                                        )
-                                    })}
-                                </div>
-                                
-                                <p className='fechaTag meta'>Fecha</p>
-                                <p className='fecha'>{`${n(dia)}.${n(month)}.${n(year - 2000)}`}</p>
+                                {articulo.autor.length > 0 && (
+                                    <div className='autores'>
+                                        {articulo.autor.map(autor => (
+                                            <div className='author' key={autor._id}>
+                                                <p className='meta'>
+                                                    POR →{' '}
+                                                    {authorPaths[autor._id] ? (
+                                                        <Link to={authorPaths[autor._id]}>{autor.title}</Link>
+                                                    ) : autor.title}
+                                                </p>
+                                                {autor.descripcionAutor?.trim() && (
+                                                    <p className='author-bio'>{autor.descripcionAutor}</p>
+                                                )}
+                                            </div>
+                                        ))}
+                                    </div>
+                                )}
+                                <p className='meta'>
+                                    <time dateTime={articulo.fecha}>{publicationDate}</time> ← PUBLICADO
+                                </p>
                             </div>
                             <div className='der'>
                                 <div className='categorias'>
@@ -261,30 +272,30 @@ const ProjectContainer = styled.section`
                 }
                 .left {
                     .autores {
-                        margin-top: 0.5rem;
+                        display: grid;
+                        gap: 0.5rem;
                         margin-bottom: 1.33rem;
                     }
-                    .fecha {
-                        // letter-spacing: 0.1rem;
-                        text-transform: capitalize;
-                    }
-                    .autorDesc {
-                        padding-top: 0;
-                        padding-bottom: 5px;
+                    .author-bio {
+                        margin-top: 0.5rem;
                         width: 90%;
                         @media (max-width: 680px) {
                             width: 100%;
-                            padding-bottom: 0;
-                        }
-                        strong {
-                            font-weight: normal;
-                            color: black;
-                            margin-right: 15px;
-                            display: block;
                         }
                     }
-                    .fechaTag {
-                        padding-bottom: 10px;
+                    .author a {
+                        font: inherit;
+                        letter-spacing: inherit;
+                        text-transform: inherit;
+                        color: inherit;
+                        cursor: pointer;
+                        &, &:hover, &:visited {
+                            text-decoration: none;
+                        }
+                        &:focus-visible {
+                            outline: 2px solid currentColor;
+                            outline-offset: 2px;
+                        }
                     }
                 }
                 .der {

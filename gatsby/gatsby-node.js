@@ -1,22 +1,57 @@
 const path = require('path');
 const verifyPublic = require('./scripts/verify-public');
 
-async function turnPostsIntoPages({graphql, actions}) {
+async function turnPostsIntoPages({graphql, actions, reporter}) {
   // 1. Get a template for this page
   const articuloTemplate = path.resolve('./src/templates/Articulo.js')
   // 2. Query all artists
-  const {data} = await graphql(`
+  const {data, errors} = await graphql(`
       query {
           articulos:   allSanityArticulosPage {
             nodes {
-              title
+              autor { _id }
               slug {
                 current
               }
             }
           }
+          autores: allSanityAutoresPage {
+            nodes { _id title slug { current } }
+          }
       }
   `);
+  if (errors) throw new Error(errors.map(error => error.message).join('\n'));
+
+  const authorTemplate = path.resolve('./src/templates/Autor.js');
+  const authors = data.autores.nodes.map(author => ({
+    ...author,
+    slug: author.slug?.current,
+  }));
+  const slugCounts = new Map();
+  for (const { slug } of authors) {
+    if (!slug) continue;
+    const key = slug.normalize('NFC').toLowerCase();
+    slugCounts.set(key, (slugCounts.get(key) || 0) + 1);
+  }
+
+  const authorPaths = new Map();
+  for (const author of authors) {
+    const { slug } = author;
+    const valid = typeof slug === 'string' && /^[\p{L}\p{N}][\p{L}\p{M}\p{N}_-]*$/u.test(slug);
+    if (!valid || slugCounts.get(slug.normalize('NFC').toLowerCase()) !== 1) {
+      reporter.warn(`[autores] Sin página para ${author.title || author._id}: ${valid ? 'slug ambiguo' : 'slug ausente o no válido'}`);
+      continue;
+    }
+
+    const authorPath = `/autores/${slug}/`;
+    authorPaths.set(author._id, authorPath);
+    actions.createPage({
+      path: authorPath,
+      component: authorTemplate,
+      context: { authorId: author._id },
+    });
+  }
+
   // 3. Loop over each artist and create a page for each artist
   data.articulos.nodes.forEach((articulo) => {
       actions.createPage({
@@ -26,6 +61,11 @@ async function turnPostsIntoPages({graphql, actions}) {
           context: {
               language: 'es',
               slug: articulo.slug.current,
+              authorPaths: Object.fromEntries(
+                (articulo.autor || [])
+                  .filter(author => author && authorPaths.has(author._id))
+                  .map(author => [author._id, authorPaths.get(author._id)])
+              ),
           }
       })
   });
