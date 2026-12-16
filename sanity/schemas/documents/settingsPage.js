@@ -1,3 +1,5 @@
+import bottomNavigation from '../arrays/bottomNavigation'
+
 export default {
     //
     name: 'settingsPage',
@@ -5,6 +7,7 @@ export default {
     type: 'document',
     icon: () => `⚙️`,
     fields: [
+        bottomNavigation,
         {
             name: 'title',
             title: ' Site Title',

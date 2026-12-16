@@ -1,8 +1,8 @@
+import BottomNavigation from '../BottomNavigation'
 import React, { useEffect, useState, useRef } from 'react'
 import styled from 'styled-components'
 import Proyecto from './Proyecto'
 import { XMasonry, XBlock } from "react-xmasonry";
-import { Link } from 'gatsby';
 
 const Proyectos = ({data,query,resetFilter}) => {
     const containerRef = useRef(null);
@@ -51,11 +51,7 @@ const Proyectos = ({data,query,resetFilter}) => {
                 )
             })}
           </ProyectosContainer>
-          <ul className='categories'>
-            {data.allSanityCategoriasPage.nodes.map(( node ) => {
-                return (<li><Link to={`/categorias/${node.slug.current}`}><p>{node.title}</p></Link></li>)
-            })}
-          </ul>
+          <BottomNavigation />
         </Container>
     )
 }
@@ -65,34 +61,6 @@ const NoSearchResults=styled.div`padding: 20px;`
 const Container = styled.div`
     position: relative;
     padding-top: 59px;
-    .categories {
-        position: sticky;
-        bottom: 0;
-        width: 100%;
-        display: flex;
-        flex-direction: row;
-        justify-content: space-around;
-        background-color: var(--white);
-        padding-top: 5px;
-        padding-bottom: 5px;
-        border-top: solid 1px var(--darkgray);
-        border-bottom: solid 1px var(--darkgray);
-        @media (max-width: 680px) {
-            overflow-x: scroll;
-            white-space:nowrap;
-        }
-        li {
-            padding-bottom: 5px;
-            padding-top: 5px;
-            @media (max-width: 680px) {
-                text-align: center;
-                padding: 5px 16px;
-            }
-            a { display: flex; text-align: center; }
-            img { height: 15px; margin-right: 10px; filter: brightness(0%); align-self: center; }
-            &:hover { a { color: var(--orange); } img { filter: brightness(100%); } }
-        }
-    }
 `
 const ResultContainer = styled.div`
     border-bottom: solid 1px black;

@@ -65,14 +65,5 @@ export const query = graphql`
                 }
             }
         }
-        categoriesSection: allSanityCategoriasPage(sort: {fields: order, order: ASC}) {
-            nodes {
-                _id
-                title
-                slug {
-                    current
-                }
-            }
-        }
     }
 `

@@ -147,6 +147,7 @@ exports.createPages = async (params) => {
         turnPostsIntoPages(params),
         turnCategoriesIntoPages(params),
         turnTagsIntoPages(params),
+        require('./scripts/explore')(params),
 
     ])
 }
@@ -186,6 +187,9 @@ exports.onPostBuild = ({ reporter }) => {
 // gatsby-source-sanity retains these scalar values on the sourced article nodes.
 exports.createSchemaCustomization = ({ actions }) => {
   actions.createTypes(`
+    type SanitySettingsPage implements Node {
+      bottomNavigation: JSON
+    }
     type SanityBlockquote {
       editorialTreatment: String
       typographicStyle: String

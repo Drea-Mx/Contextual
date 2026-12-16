@@ -1,10 +1,10 @@
+import BottomNavigation from '../BottomNavigation'
 import React, { useEffect, useState, useRef } from 'react'
 import styled from 'styled-components'
 import { XMasonry, XBlock } from "react-xmasonry";
-import { Link } from 'gatsby';
 import ProyectoTag from './ProyectoTag';
 
-const Tags = ( {data: { tag, proyectos, categorias }, label = 'Categoría', authorListing = false }) => {
+const Tags = ( {data: { tag, proyectos }, label = 'Categoría', responsiveListing = false }) => {
 
     const containerRef = useRef(null);
     const [{ columnWidth, singleColumn }, setGrid] = useState({ columnWidth: 400, singleColumn: false });
@@ -13,13 +13,13 @@ const Tags = ( {data: { tag, proyectos, categorias }, label = 'Categoría', auth
       function handleResize() {
         if (!containerRef.current) return;
         const w = containerRef.current.offsetWidth;
-        const compact = authorListing && w < 640;
+        const compact = responsiveListing && w < 640;
         setGrid({ columnWidth: Math.max(1, Math.floor(w / (compact ? 1 : 4))), singleColumn: compact });
       }
       handleResize();
       window.addEventListener("resize", handleResize);
       return () => window.removeEventListener("resize", handleResize);
-    }, [authorListing]);
+    }, [responsiveListing]);
 
     return(
         <CategoriasContainer ref={containerRef}>
@@ -38,11 +38,7 @@ const Tags = ( {data: { tag, proyectos, categorias }, label = 'Categoría', auth
                     </XBlock>
                 ))}
             </ProyectosContainer>
-            <ul className='categories'>
-                {categorias.nodes.map(( node ) => (
-                    <li><Link to={`/categorias/${node.slug.current}`}><p>{node.title}</p></Link></li>
-                ))}
-            </ul>
+            <BottomNavigation />
         </CategoriasContainer>
     )
 }
@@ -55,28 +51,6 @@ const CategoriasContainer = styled.div`
     width: 100%;
     position: relative;
     padding-top: 60px;
-    .categories {
-        position: sticky;
-        bottom: 0;
-        width: 100%;
-        display: flex;
-        flex-direction: row;
-        justify-content: space-around;
-        background-color: var(--white);
-        padding-top: 5px;
-        padding-bottom: 5px;
-        border-top: solid 1px var(--darkgray);
-        border-bottom: solid 1px var(--darkgray);
-        @media (max-width: 680px) { overflow-x: scroll; white-space:nowrap; display: block; }
-        li {
-            padding-bottom: 5px;
-            padding-top: 5px;
-            @media (max-width: 680px) { display: inline-block; padding: 5px 20px; }
-            a { display: flex; }
-            img { height: 15px; margin-right: 10px; filter: brightness(0%); align-self: center; }
-            &:hover { a { color: var(--orange); } img { filter: brightness(100%); } }
-        }
-    }
     .hero {
         background-color: var(--orange);
         padding: 50px 20px 20px 20px;
