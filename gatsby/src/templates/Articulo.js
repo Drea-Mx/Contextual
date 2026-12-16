@@ -853,12 +853,16 @@ export const query = graphql`
                     codigo
                 }
                 ... on SanityBlockquote {
+                    editorialTreatment
+                    typographicStyle
                     _key
                     _type
                     _rawAutor
                     frase
                 }
                 ... on SanityLargeQuote {
+                    composition
+                    quotationMarks
                     _key
                     _type
                     _rawTexto
