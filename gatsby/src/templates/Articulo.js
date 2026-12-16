@@ -1,3 +1,4 @@
+import Related from '../components/Related';
 import { graphql, Link } from 'gatsby'
 import Layout from '../components/layout/layout'
 import React, { useState } from 'react'
@@ -43,7 +44,7 @@ function PodcastCover({ articulo, publicationDate, player }) {
     );
 }
 
-export default function SinglePostPage({ data: { articulo, sanitySettingsPage }, pageContext: { authorPaths = {} } = {} }) {
+export default function SinglePostPage({ data: { articulo, sanitySettingsPage, related }, pageContext: { authorPaths = {}, relatedIds = [] } = {} }) {
 
 
     let dt = new Date(articulo.fecha)
@@ -150,32 +151,7 @@ export default function SinglePostPage({ data: { articulo, sanitySettingsPage },
                     </LinksReferencia>
                 }
 
-                {articulo.postRelacionados.length === 0 ?
-                    ''
-                    :
-                
-                    <RelatedPost>
-                        <p className='headline-6'>Sigue Leyendo<img src='/flecha.svg' alt='Flecha abajo' /></p>
-                        <ul className='posts'>
-                            {articulo.postRelacionados.map(( post ) => {
-                                return (
-                                    <li key={post._id}>
-                                        <Link to={`/contenido/${post.slug.current}`}>
-                                            <div className='image'>
-                                                <GatsbyImage
-                                                        style={{ height: "100%", width: "100%" }}
-                                                        image={post.imagenDeCover ? getImage(post.imagenDeCover.asset) : ''}
-                                                        alt={post.imagenDeCover ? post.imagenDeCover.alt : ''}
-                                                    />
-                                            </div>
-                                            <h2 className='headline-4'>{post.title}</h2>
-                                        </Link>
-                                    </li>
-                                )
-                            })}
-                        </ul>
-                    </RelatedPost>
-                }
+                <Related key={relatedIds.join(",")} posts={related.nodes} ids={relatedIds} />
                 <div className={bar ? 'cortinilla open' : 'cortinilla'}>
                     <div className='bar'>
                         <BarProgress
@@ -795,33 +771,24 @@ const LinksReferencia = styled.section`
     }
 `
 
-const RelatedPost = styled.section`
-    border-top: solid 1px var(--gray);
-    padding: 1rem 1.33rem 2.66rem 1.33rem;
-    p {
-        margin-bottom: 20px;
-        img {
-            margin-left: 10px;
-            width: 10px;
-        }
-    }
-    ul.posts {
-        display: grid;
-        grid-template-columns: 1fr 1fr;
-        grid-gap: 20px;
-        h2 {
-            margin-top: .5rem;
-            @media (max-width: 680px) {
-                margin-top: 5px;
-                font-size: 0.8rem;
+export const query = graphql`
+    query($slug: String!, $relatedIds: [String!]!){
+        related: allSanityArticulosPage(filter: {_id: {in: $relatedIds}}) {
+            nodes {
+                _id
+                title
+                cover
+                headline
+                categoria { title }
+                slug { current }
+                imagenDeCover {
+                    alt
+                    asset {
+                        gatsbyImageData(layout: FULL_WIDTH, breakpoints: [400, 800, 1200], placeholder: DOMINANT_COLOR)
+                    }
+                }
             }
         }
-    }
-`
-
-
-export const query = graphql`
-    query($slug: String!){
         sanitySettingsPage {
             navSize
         }
@@ -848,23 +815,6 @@ export const query = graphql`
                 _key
                 texto
                 url
-            }
-            postRelacionados {
-                _id
-                title
-                slug {
-                    current
-                }
-                imagenDeCover {
-                    alt
-                    asset {
-                        gatsbyImageData(
-                            layout: FULL_WIDTH
-                            outputPixelDensities: 1.5
-                            placeholder: BLURRED
-                        )
-                    }
-                }
             }
             headline
             lecturaDeXMinutos
