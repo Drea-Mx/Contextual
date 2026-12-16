@@ -36,9 +36,12 @@ padding: 48px 0;
         margin-left: 20px;
     }
     p, li {
-        line-height: 140%;
-        font-size: 1.2rem;
+        line-height: 138%;
+        font-size: 1.125rem;
         letter-spacing: .02rem;
+        @media (max-width: 680px) {
+            line-height: 140%;
+        }
     }
     p {
             padding: 8px 0;
