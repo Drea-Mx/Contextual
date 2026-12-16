@@ -78,7 +78,6 @@ export default function SinglePostPage({ data: { articulo, sanitySettingsPage },
                                 </p>
                             </div>
                         </div>
-                        <div className='overlay'></div>
 
                     </div>
                     <div className='coverMov'>
@@ -400,85 +399,6 @@ const ProjectContainer = styled.section`
         }
     }
 
-    .container.typePost {
-        .hero {
-            position: relative;
-            .image {
-                filter: grayscale(100%);
-                height: auto;
-                @media (max-width: 700px) {
-                    display: none;
-
-                }
-            }
-            .overlay {
-                    position: relative;
-                    top: 0;
-                    height: 250px;
-                    left: 0;
-                    bottom: 0;
-                    right: 0;
-                    z-index: 1;
-                    background: linear-gradient(0deg, rgba(0,0,0,0) 0%, rgba(0,0,0,1) 100%);                
-                }
-            .text {
-                position: relative;
-                top: 0;
-                background-color: black;
-                color: white;
-                text-align: center;
-                padding-bottom: 0px;
-                padding-top: 8.3rem;
-                padding-bottom: 4rem;
-                @media (max-width: 700px) {
-                    padding-top: 2.66rem;
-                }
-                .data {
-                    position: relative;
-                    z-index: 1;
-                    width: 80%;
-                    margin: 0 auto;
-                    @media (max-width: 700px) {
-                        width: 100%;
-                        padding: 2.66rem 1.33rem 1.33rem;
-                    }
-                    .fecha {
-                        display: flex;
-                        justify-content: space-between;
-                        padding-bottom: 30px;
-                        span {
-                            p {
-                                display: inline;
-                                color: var(--gra);
-                            }
-                        }
-                    }
-                    h1 {
-                        padding-bottom: 40px;
-                    }
-                    h2 {
-                        padding-bottom: 30px;
-                    }
-                    .lectura {
-                        font-weight: 100 !important;
-                        display: block;
-                        margin-bottom: 3px;
-                        .autorDesc {
-                            &:last-child {
-                                span.slash {
-                                    display: none;
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-        }
-        .coverMov {
-            display: none;
-        }
-    }
-
     .lectura.meta {
         padding-right: 2.66rem;
         padding-left: 2.66rem;
@@ -680,7 +600,7 @@ const ProjectContainer = styled.section`
             color: var(--typographic-foreground);
             text-align: center;
         }
-        .image, .overlay, .coverMov {
+        .image, .coverMov {
             display: none;
         }
         .text {
