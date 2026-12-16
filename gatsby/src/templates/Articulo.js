@@ -3,9 +3,45 @@ import Layout from '../components/layout/layout'
 import React, { useState } from 'react'
 import { GatsbyImage, getImage } from "gatsby-plugin-image"
 import styled from 'styled-components';
+import Parser from 'html-react-parser';
 import Modules from '../components/modules/Modules';
 import ProgressBar from "react-progressbar-on-scroll";
 import Seo from "../components/layout/seo"
+
+function podcastPlayer(module) {
+    if (module?._type !== 'audio' || typeof module.codigo !== 'string') return null;
+    const player = Parser(module.codigo.trim());
+    if (player?.type !== 'iframe' || !/^https:\/\/open\.spotify\.com\/embed\/episode\/[a-z0-9]+(?:[?#/]|$)/i.test(player.props.src)) {
+        return null;
+    }
+    return player;
+}
+
+function PodcastCover({ articulo, publicationDate, player }) {
+    const category = articulo.categoria.title;
+    const episode = /\bpodcast\b/i.test(category)
+        ? articulo.title.replace(/^Podcast\s+/i, '')
+        : articulo.title;
+    const topic = articulo.headline?.trim();
+
+    return (
+        <div className="container podcast">
+            <div className="hero">
+                <p className="fecha meta">
+                    <span>{category}</span>
+                    <span>{publicationDate}</span>
+                </p>
+                <div className={player ? 'episode' : 'episode text-only'}>
+                    <div>
+                        {topic && <p className="meta">{episode}</p>}
+                        <h1>{topic || episode}</h1>
+                    </div>
+                    {player}
+                </div>
+            </div>
+        </div>
+    );
+}
 
 export default function SinglePostPage({ data: { articulo, sanitySettingsPage }, pageContext: { authorPaths = {} } = {} }) {
 
@@ -27,6 +63,9 @@ export default function SinglePostPage({ data: { articulo, sanitySettingsPage },
       }
 
 
+    const podcast = articulo.cover === 'podcast';
+    const modules = articulo.moduleArray ?? [];
+    const player = podcast && podcastPlayer(modules[0]);
     const coverImage = getImage(articulo.imagenDeCover?.asset);
     const portraitCover = articulo.cover === 'conThumbnail' && coverImage?.height > coverImage?.width;
     const typographicCover = articulo.cover === 'sinThumbnail';
@@ -46,6 +85,9 @@ export default function SinglePostPage({ data: { articulo, sanitySettingsPage },
         <Layout>
             <Seo title={articulo.seo.title} description={articulo.seo.description} image={articulo.seo.image.asset.url} />
             <ProjectContainer $navSize={sanitySettingsPage?.navSize}>
+                {podcast ? (
+                    <PodcastCover articulo={articulo} publicationDate={publicationDate} player={player} />
+                ) : (
                 <div
                     className={`container ${articulo.cover}`}
                     data-palette={typographicCover ? articulo.typographicCoverPalette : undefined}
@@ -86,7 +128,8 @@ export default function SinglePostPage({ data: { articulo, sanitySettingsPage },
                     </div>
                 </div>
 
-                <Modules editorialModule={articulo.moduleArray} />
+                )}
+                <Modules editorialModule={player ? modules.slice(1) : modules} />
 
                 {articulo.linksDeReferencia.length === 0 ?
                     ''
@@ -653,69 +696,69 @@ const ProjectContainer = styled.section`
         }
     }
     .container.podcast {
-        text-align: center;
-        @media (max-width: 650px) {
-            text-align: left;
+        --podcast-header: 60px;
+        --podcast-inset: 50px;
+        padding-top: var(--podcast-header);
+        @media (max-width: 680px) {
+            --podcast-header: ${({ $navSize }) => $navSize ?? 60}px;
         }
+        @media (max-width: 650px) {
+            --podcast-inset: 1.33rem;
+        }
+
         .hero {
-            background-color: var(--gray);
-            padding: 100px 20px 50px;
-            @media (max-width: 650px) {
-                padding: 100px 20px 50px;
-            }
-            .text {
-                .data {
-                    .fecha {
-                        display: flex;
-                        justify-content: space-between;
-                        span {
-                            p {
-                                display: inline;
-                            }
-                        }
-                        @media (max-width: 650px) {
-                            padding-bottom: 20px;
-                            padding-top: 30px;
-                        }
-                    }
-                }
-                .meta {
-                    letter-spacing: 2px;
-                }
-                img {
-                    display: block;
-                    width: 80px;
-                    margin: 0 auto 25px;
-                }
-            }
-            .lectura {
-                display: none;
-            }
-            .image {
-                display: none;
+            display: grid;
+            grid-template-rows: minmax(auto, 1fr) auto minmax(0, 1fr);
+            min-height: calc(100vh - var(--podcast-header) - 49px);
+            min-height: calc(100svh - var(--podcast-header) - 49px);
+            padding: clamp(1.33rem, 5vh, 3.5rem) var(--podcast-inset);
+            border-block: 1px solid black;
+            background: var(--gray);
+        }
+        .fecha {
+            align-self: start;
+            display: flex;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 0.5rem 1rem;
+            letter-spacing: 2px;
+            padding-bottom: 2rem;
+        }
+        .episode {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+            align-items: center;
+            gap: 5vw;
+            text-align: center;
+            overflow-wrap: anywhere;
+        }
+        .meta + h1 {
+            margin-top: 1.33rem;
+        }
+        h1 {
+            margin-inline: auto;
+            max-width: 22ch;
+            font-family: var(--regular);
+            font-size: clamp(1.85rem, min(3.5vw, var(--headline-2)), 4rem);
+            line-height: 108%;
+            letter-spacing: 0.01em;
+            text-wrap: balance;
+        }
+        iframe {
+            display: block;
+            width: 100%;
+        }
+        .text-only {
+            grid-template-columns: 1fr;
+        }
+        @media (max-width: 860px) {
+            .episode {
+                grid-template-columns: minmax(0, 1fr);
+                gap: 2rem;
             }
             h1 {
-                padding-top: 25px;
-                padding-bottom: 25px;
-                font-size: var(--headline-2);
-                line-height: 108%;
-                max-width: 550px;
-                margin: 0 auto;
-                color: var(--orange);
+                font-size: clamp(1.85rem, 8.5vw, 2.66rem);
             }
-            h2 {
-                font-size: var(--headline-5);
-                line-height: 108%;
-                padding-bottom: 50px;
-                width: 80%;
-                margin: 0 auto;
-                @media (max-width: 650px) {
-                    width: 100%;
-                }
-            }
-        }
-        .coverMov {
-            display: none;
         }
     }
 
