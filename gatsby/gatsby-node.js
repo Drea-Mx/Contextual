@@ -9,6 +9,11 @@ async function turnPostsIntoPages({graphql, actions, reporter}) {
       query {
           articulos:   allSanityArticulosPage {
             nodes {
+              _id
+              title
+              fecha
+              tags { _id }
+              postRelacionados { _id }
               autor { _id }
               slug {
                 current
@@ -52,7 +57,7 @@ async function turnPostsIntoPages({graphql, actions, reporter}) {
     });
   }
 
-  // 3. Loop over each artist and create a page for each artist
+  const recommend = require('./scripts/related')(data.articulos.nodes);
   data.articulos.nodes.forEach((articulo) => {
       actions.createPage({
           // url forths new page
@@ -60,6 +65,7 @@ async function turnPostsIntoPages({graphql, actions, reporter}) {
           component: articuloTemplate,
           context: {
               language: 'es',
+              relatedIds: recommend(articulo),
               slug: articulo.slug.current,
               authorPaths: Object.fromEntries(
                 (articulo.autor || [])
