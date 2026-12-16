@@ -3,6 +3,20 @@ import styled from 'styled-components'
 import BlockContent from '@sanity/block-content-to-react';
 
 const Blockquote = ({data}) => {
+    if (data.editorialTreatment === 'quote') {
+        const hasAuthor = data._rawAutor?.some(block =>
+            block.children?.some(span => span.text?.trim())
+        );
+        return (
+            <TypographicQuote data-style={data.typographicStyle === 'italic' ? 'italic' : 'regular'}>
+                <blockquote>{data.frase}</blockquote>
+                {hasAuthor && (
+                    <figcaption><BlockContent blocks={data._rawAutor} /></figcaption>
+                )}
+            </TypographicQuote>
+        );
+    }
+
     return(
         <BlockquoteContainer>
             <div className='frase'>
@@ -19,6 +33,49 @@ const Blockquote = ({data}) => {
         </BlockquoteContainer>
     )
 }
+
+const TypographicQuote = styled.figure`
+    max-width: 650px;
+    margin: 0 auto;
+    padding: 48px 0;
+    background: #fff;
+    color: var(--black);
+    text-align: left;
+    overflow-wrap: anywhere;
+
+    blockquote {
+        margin: 0;
+        font: 400 31px/1.24 var(--regular);
+        letter-spacing: .002em;
+        font-synthesis: none;
+        text-wrap: pretty;
+    }
+    &[data-style='italic'] blockquote {
+        font-family: var(--italic);
+        font-style: italic;
+    }
+    figcaption {
+        margin-top: 1rem;
+        text-transform: uppercase;
+    }
+    figcaption, figcaption p, figcaption li {
+        font: 400 var(--meta)/1.4 var(--mono);
+        font-size: var(--meta) !important;
+        letter-spacing: 1px;
+    }
+    a, a:hover {
+        color: #49625C;
+        text-decoration: none;
+    }
+    a:focus-visible {
+        outline: 2px solid currentColor;
+        outline-offset: 2px;
+    }
+    @media (max-width: 680px) {
+        padding: 40px 20px;
+        blockquote { font-size: 24px; }
+    }
+`
 
 const BlockquoteContainer = styled.section`
     width: 650px;

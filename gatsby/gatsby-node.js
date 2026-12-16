@@ -186,6 +186,14 @@ exports.onPostBuild = ({ reporter }) => {
 // gatsby-source-sanity retains these scalar values on the sourced article nodes.
 exports.createSchemaCustomization = ({ actions }) => {
   actions.createTypes(`
+    type SanityBlockquote {
+      editorialTreatment: String
+      typographicStyle: String
+    }
+    type SanityLargeQuote {
+      composition: String
+      quotationMarks: String
+    }
     type SanityArticulosPage implements Node {
       typographicCoverPalette: String
       typographicCoverHeight: String
