@@ -29,6 +29,15 @@ export default function SinglePostPage({ data: { articulo, sanitySettingsPage },
 
     const coverImage = getImage(articulo.imagenDeCover?.asset);
     const portraitCover = articulo.cover === 'conThumbnail' && coverImage?.height > coverImage?.width;
+    const typographicCover = articulo.cover === 'sinThumbnail';
+    const coverTitle = (
+        <>
+            <h1 className='headline-2'>{articulo.title}</h1>
+            {(!typographicCover || (articulo.typographicCoverComposition !== 'titleOnly' && articulo.headline?.trim())) && (
+                <h2 className='headline-5'>{articulo.headline}</h2>
+            )}
+        </>
+    );
     const publicationDate = `${n(dia)}.${n(month)}.${n(year)}`;
 
       const [bar, setBar] = useState(false);
@@ -37,7 +46,11 @@ export default function SinglePostPage({ data: { articulo, sanitySettingsPage },
         <Layout>
             <Seo title={articulo.seo.title} description={articulo.seo.description} image={articulo.seo.image.asset.url} />
             <ProjectContainer $navSize={sanitySettingsPage?.navSize}>
-                <div className={`container ${articulo.cover}`}>
+                <div
+                    className={`container ${articulo.cover}`}
+                    data-palette={typographicCover ? articulo.typographicCoverPalette : undefined}
+                    data-height={typographicCover ? articulo.typographicCoverHeight : undefined}
+                >
                     <div className={portraitCover ? 'hero portrait-cover' : 'hero'}>
                         <div className='image'>
                             <GatsbyImage
@@ -53,8 +66,7 @@ export default function SinglePostPage({ data: { articulo, sanitySettingsPage },
                                     <span>{articulo.categoria.title}</span>
                                     <span>{publicationDate}</span>
                                 </p>
-                                <h1 className='headline-2'>{articulo.title}</h1>
-                                <h2 className='headline-5'>{articulo.headline}</h2>
+                                {typographicCover ? <div className='cover-title'>{coverTitle}</div> : coverTitle}
                                 <p className='lectura meta'>
                                     POR 
                                         {articulo.autor.map(( autor ) => {
@@ -626,60 +638,98 @@ const ProjectContainer = styled.section`
     }
 
     .container.sinThumbnail {
-        color: white;
-        text-align: center;
+        --typographic-background: #000;
+        --typographic-foreground: var(--white);
+        --typographic-header: 60px;
+        --typographic-inset: 50px;
+        --typographic-intro-gap: 2.66rem;
+        --typographic-available: max(0px, calc(100vh - var(--typographic-header) - 50px));
+        --typographic-min-height: calc(var(--typographic-available) * 0.7);
+        padding-top: var(--typographic-header);
+
+        &[data-palette='white'] {
+            --typographic-background: var(--white);
+            --typographic-foreground: var(--black);
+        }
+        &[data-palette='orange'] {
+            --typographic-background: #FA4717;
+            --typographic-foreground: var(--black);
+        }
+        &[data-palette='softOrange'] {
+            --typographic-background: #FDBFAE;
+            --typographic-foreground: var(--black);
+        }
+        &[data-height='full'] {
+            // Share the last pixel with the border of the closed curtain.
+            --typographic-min-height: calc(var(--typographic-available) + 1px);
+        }
+        @media (max-width: 680px) {
+            --typographic-header: ${({ $navSize }) => $navSize ?? 60}px;
+        }
         @media (max-width: 650px) {
-            text-align: left;
+            --typographic-inset: 1.33rem;
+            --typographic-intro-gap: 2rem;
         }
+
         .hero {
-            background-color: black;
-            padding-top: 100px;
-            padding-bottom: 2.66rem;
-            @media (max-width: 650px) {
-                padding: 5.5rem 1.33rem 0;
-            }
-            .text {
-                .meta {
-                    letter-spacing: 1px;
-                }
-            }
-            .image {
-                display: none;
-            }
-            h1 {
-                padding-top: 50px;
-                padding-bottom: 50px;
-                font-size: var(--headline-2);
-                line-height: 108%;
-                width: 80%;
-                margin: 0 auto;
-                text-transform: uppercase;
-                @media (max-width: 650px) {
-                    width: 100%;
-                }
-            }
-            h2 {
-                font-size: var(--headline-5);
-                line-height: 108%;
-                padding-bottom: 2.66rem;
-                width: 80%;
-                margin: 0 auto;
-                @media (max-width: 650px) {
-                    width: 100%;
-                }
-            }
+            display: grid;
+            min-height: var(--typographic-min-height);
+            box-sizing: border-box;
+            border-block: 1px solid black;
+            background: var(--typographic-background);
+            color: var(--typographic-foreground);
+            text-align: center;
         }
-        .coverMov {
+        .image, .overlay, .coverMov {
             display: none;
         }
-        .deg {
-            height: 300px;
-            background: linear-gradient(to top,rgba(235,71,38,0),rgba(235,71,38,1));
-            margin-bottom: -150px;
-            @media (max-width: 650px) {
-                height: 200px;
-                margin-top: -2px;
-            }
+        .text {
+            display: grid;
+            padding: clamp(1.33rem, 5vh, 3.5rem) var(--typographic-inset);
+        }
+        .data {
+            display: grid;
+            grid-template-rows: minmax(auto, 1fr) auto minmax(auto, 1fr);
+            row-gap: clamp(1.33rem, 4vh, 2.66rem);
+            min-width: 0;
+        }
+        .fecha {
+            align-self: start;
+            display: flex;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 0.5rem 1rem;
+            letter-spacing: 2px;
+            text-align: left;
+        }
+        .cover-title {
+            display: grid;
+            justify-items: center;
+            gap: var(--typographic-intro-gap);
+            min-width: 0;
+            overflow-wrap: anywhere;
+        }
+        h1, h2 {
+            font-family: var(--regular);
+            color: inherit;
+        }
+        h1 {
+            max-width: 22ch;
+            font-size: clamp(2.2rem, 7.5vmin, 6rem);
+            line-height: 108%;
+            letter-spacing: 0.01em;
+            text-transform: none;
+        }
+        h2 {
+            max-width: 60ch;
+            font-size: clamp(1rem, var(--headline-5), 1.75rem);
+            line-height: 132%;
+            letter-spacing: 0.03rem;
+        }
+        .lectura.meta {
+            align-self: end;
+            padding-inline: 0;
+            overflow-wrap: anywhere;
         }
     }
     .container.podcast {
@@ -816,6 +866,9 @@ export const query = graphql`
 		current: {eq: $slug} }){
             title
             cover
+            typographicCoverPalette
+            typographicCoverHeight
+            typographicCoverComposition
             fecha
             imagenDeCover {
                 alt

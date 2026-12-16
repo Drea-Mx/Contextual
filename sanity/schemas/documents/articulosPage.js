@@ -4,6 +4,7 @@ export default {
     title: 'Articulos',
     type: 'document',
     icon: () => `📝`,
+    fieldsets: [{ name: 'typographicCover', title: 'Portada tipográfica' }],
     fields: [
         {
             name: "order",
@@ -59,6 +60,53 @@ export default {
             name: 'cover',
             title: 'Cover',
             type: 'coverObject',
+        },
+        {
+            name: 'typographicCoverPalette',
+            title: 'Paleta',
+            type: 'string',
+            fieldset: 'typographicCover',
+            description: 'Negro si se deja sin seleccionar.',
+            hidden: ({ document }) => document?.cover !== 'sinThumbnail',
+            options: {
+                list: [
+                    { title: 'Negro', value: 'black' },
+                    { title: 'Blanco', value: 'white' },
+                    { title: 'Naranja', value: 'orange' },
+                    { title: 'Naranja velado', value: 'softOrange' },
+                ],
+                layout: 'radio',
+            },
+        },
+        {
+            name: 'typographicCoverHeight',
+            title: 'Altura',
+            type: 'string',
+            fieldset: 'typographicCover',
+            description: 'Acotada si se deja sin seleccionar.',
+            hidden: ({ document }) => document?.cover !== 'sinThumbnail',
+            options: {
+                list: [
+                    { title: 'Acotada', value: 'bounded' },
+                    { title: 'Pantalla completa', value: 'full' },
+                ],
+                layout: 'radio',
+            },
+        },
+        {
+            name: 'typographicCoverComposition',
+            title: 'Composición',
+            type: 'string',
+            fieldset: 'typographicCover',
+            description: 'Título + intro si se deja sin seleccionar.',
+            hidden: ({ document }) => document?.cover !== 'sinThumbnail',
+            options: {
+                list: [
+                    { title: 'Título + intro', value: 'withIntro' },
+                    { title: 'Solo título', value: 'titleOnly' },
+                ],
+                layout: 'radio',
+            },
         },
         {
             name: 'thumbnailForma',

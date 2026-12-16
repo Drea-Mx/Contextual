@@ -175,3 +175,15 @@ exports.onPostBuild = ({ reporter }) => {
   const count = verifyPublic(path.resolve('public'));
   reporter.info(`[published-only] Verified ${count} files in public/`);
 };
+
+// Keep the optional cover fields queryable before they appear in Sanity's remote SDL.
+// gatsby-source-sanity retains these scalar values on the sourced article nodes.
+exports.createSchemaCustomization = ({ actions }) => {
+  actions.createTypes(`
+    type SanityArticulosPage implements Node {
+      typographicCoverPalette: String
+      typographicCoverHeight: String
+      typographicCoverComposition: String
+    }
+  `);
+};
