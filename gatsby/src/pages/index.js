@@ -54,16 +54,6 @@ export const data = graphql`
         }
     }
 
-#Categorias
-    allSanityCategoriasPage(sort: {fields: order, order: ASC}) {
-    nodes {
-      _id
-      title
-      slug {
-        current
-      }
-    }
-  }
   sanitySettingsPage {
     title
     descriptionSite

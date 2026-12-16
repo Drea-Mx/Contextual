@@ -6,7 +6,7 @@ import Tags from '../components/tag/Tags'
 export default function SingleAuthorPage({ data }) {
     return (
         <Layout>
-            <Tags data={data} label="Autoría" authorListing />
+            <Tags data={data} label="Autoría" responsiveListing />
         </Layout>
     )
 }
@@ -49,16 +49,6 @@ export const query = graphql`
                     current
                 }
                 thumbnailForma
-            }
-        }
-        categorias:
-            allSanityCategoriasPage(sort: {fields: order, order: ASC}) {
-            nodes {
-                _id
-                title
-                slug {
-                    current
-                }
             }
         }
     }

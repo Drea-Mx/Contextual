@@ -1,10 +1,11 @@
+import BottomNavigation from '../BottomNavigation'
 import React, { useEffect, useState, useRef } from 'react'
 import styled from 'styled-components'
 import { XMasonry, XBlock } from "react-xmasonry";
 import { Link } from 'gatsby';
 import ProyectoCat from './ProyectoCat';
 
-const Categorias = ( {data: { categoria, proyectos, tagsSection, categoriesSection } }) => {
+const Categorias = ( {data: { categoria, proyectos, tagsSection } }) => {
 
     const containerRef = useRef(null);
     const [columnWidth, setColumnWidth] = useState(400);
@@ -47,11 +48,7 @@ const Categorias = ( {data: { categoria, proyectos, tagsSection, categoriesSecti
                     </XBlock>
                 ))}
             </ProyectosContainer>
-            <ul className='categories'>
-                {categoriesSection.nodes.map(( node ) => (
-                    <li><Link to={`/categorias/${node.slug.current}`}><p>{node.title}</p></Link></li>
-                ))}
-            </ul>
+            <BottomNavigation />
         </CategoriasContainer>
     )
 }
@@ -64,34 +61,6 @@ const CategoriasContainer = styled.div`
     width: 100%;
     position: relative;
     padding-top: 60px;
-    .categories {
-        position: sticky;
-        bottom: 0;
-        width: 100%;
-        display: flex;
-        flex-direction: row;
-        justify-content: space-around;
-        background-color: var(--white);
-        padding-top: 5px;
-        padding-bottom: 5px;
-        border-top: solid 1px var(--darkgray);
-        border-bottom: solid 1px var(--darkgray);
-        @media (max-width: 680px) {
-            overflow-x: scroll;
-            white-space:nowrap;
-        }
-        li {
-            padding-bottom: 5px;
-            padding-top: 5px;
-            @media (max-width: 680px) {
-                text-align: center;
-                padding: 5px 16px !important;
-            }
-            a { text-align: center; display: flex; }
-            img { height: 15px; margin-right: 10px; filter: brightness(0%); align-self: center; }
-            &:hover { a { color: var(--orange); } img { filter: brightness(100%); } }
-        }
-    }
     .hero {
         background-color: var(--gray);
         padding: 50px 20px 20px 20px;
