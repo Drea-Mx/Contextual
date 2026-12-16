@@ -5,7 +5,7 @@ import styled from 'styled-components';
 const Audio = ({data}) => {
     return(
         <AudioContainer>
-            {Parser(data.codigo)}
+            {Parser(data.codigo ?? "")}
         </AudioContainer>
     )
 }
