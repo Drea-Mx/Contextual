@@ -2,6 +2,7 @@ import ImageFigure, { ImageSection } from './ImageFigure'
 import React from 'react'
 import { GatsbyImage, getImage } from "gatsby-plugin-image"
 import styled from 'styled-components'
+import { narrativeLinks } from './narrativeLinks'
 import BlockContent from '@sanity/block-content-to-react';
 
 const TextoImagen = ({data}) => {
@@ -80,9 +81,7 @@ const TextoImagenContainer = styled.section`
                 margin-top: 20px;
                 width: 100%;
             }
-             a {
-                text-decoration: underline;
-            }
+            ${narrativeLinks}
             strong {
                 font-weight: normal;
                 color: var(--orange);
@@ -127,7 +126,7 @@ const Spread = styled(ImageSection)`
         p, li { font-size: 1.125rem; line-height: 138%; letter-spacing: .02rem; }
         p + p { margin-top: 16px; }
         strong { font-weight: normal; color: var(--orange); }
-        a { text-decoration: underline; }
+        ${narrativeLinks}
         em { font-family: var(--italic); }
     }
     .dropcap p:first-child:first-letter {

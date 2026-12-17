@@ -1,6 +1,7 @@
 import React from 'react'
 import BlockContent from '@sanity/block-content-to-react';
 import styled from 'styled-components';
+import { narrativeLinks } from './narrativeLinks';
 
 const ParrafosColumnas = ({data}) => {
     return(
@@ -41,13 +42,11 @@ padding-inline: 20px;
             line-height: 140%;
         }
     }
-    strong, a {
-        font-weight: normal;
+    strong, a { font-weight: normal; }
+    strong {
         color: var(--orange);
     }
-    a {
-        text-decoration: underline;
-    }
+    ${narrativeLinks}
 }
 .columns.true {
     p {

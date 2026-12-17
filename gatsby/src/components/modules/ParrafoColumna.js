@@ -1,5 +1,6 @@
 import React from 'react'
 import styled from 'styled-components'
+import { narrativeLinks } from './narrativeLinks'
 import BlockContent from '@sanity/block-content-to-react';
 
 const ParrafoColumna = ({data}) => {
@@ -24,8 +25,8 @@ const ParrafoColumnaContainer = styled.section`
         width: 100%;
         padding: 0 20px;
     }
-    strong, a {
-        font-weight: normal;
+    strong, a { font-weight: normal; }
+    strong {
         color: var(--orange);
     }
     ul {
@@ -47,9 +48,7 @@ const ParrafoColumnaContainer = styled.section`
         &:first-child { padding-top: 0; }
         &:last-child { padding-bottom: 0; }
     }
-    a {
-        text-decoration: underline;
-    }
+    ${narrativeLinks}
 }
 .columns.true {
     p {
