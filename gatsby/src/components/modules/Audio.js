@@ -22,6 +22,10 @@ const AudioContainer = styled.section`
             margin: 0 auto;
         }
     }
+
+    iframe[src^="https://bandcamp.com/EmbeddedPlayer/"] {
+        max-width: min(650px, 100%);
+    }
 `
- 
+
 export default Audio
