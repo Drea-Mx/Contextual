@@ -1,10 +1,11 @@
+import EditorialHeading from '../EditorialHeading'
 import BottomNavigation from '../BottomNavigation'
 import React, { useEffect, useState, useRef } from 'react'
 import styled from 'styled-components'
 import { XMasonry, XBlock } from "react-xmasonry";
 import ProyectoTag from './ProyectoTag';
 
-const Tags = ( {data: { tag, proyectos }, label = 'Categoría', responsiveListing = false }) => {
+const Tags = ( {data: { tag, proyectos }, label = 'Etiqueta', responsiveListing = false }) => {
 
     const containerRef = useRef(null);
     const [{ columnWidth, singleColumn }, setGrid] = useState({ columnWidth: 400, singleColumn: false });
@@ -24,13 +25,8 @@ const Tags = ( {data: { tag, proyectos }, label = 'Categoría', responsiveListin
     return(
         <CategoriasContainer ref={containerRef}>
             <ProyectosContainer targetBlockWidth={columnWidth} responsive={false}>
-                <XBlock width={singleColumn ? 1 : 2}>
-                    <div className='hero'>
-                        <h3 className='meta'>{label}</h3>
-                        <div className='title'>
-                            <h1 className='headline-2'>{tag.title}</h1>
-                        </div>
-                    </div>
+                <XBlock width={singleColumn ? 1 : columnWidth <= 170 ? 4 : 2}>
+                    <EditorialHeading label={label} title={tag.title} />
                 </XBlock>
                 {proyectos.nodes.map(( proyecto ) => (
                     <XBlock key={proyecto._id} width={proyecto.destacado && !singleColumn ? '2' : '1'}>
@@ -51,13 +47,6 @@ const CategoriasContainer = styled.div`
     width: 100%;
     position: relative;
     padding-top: 60px;
-    .hero {
-        background-color: var(--orange);
-        padding: 50px 20px 20px 20px;
-        border-radius: 0 0 24px 0;
-        h3 { margin-bottom: 28px; color: var(--white); }
-        .title { display: flex; h1 { color: var(--white); } img { width: 50px; filter: brightness(0%) invert(1); } }
-    }
     article {
         padding: 1.33rem 1.33rem 2.66rem 1.33rem;
         .icon { display: none; }
