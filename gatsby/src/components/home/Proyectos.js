@@ -1,29 +1,14 @@
 import EditorialHeading from '../EditorialHeading'
 import BottomNavigation from '../BottomNavigation'
-import React, { useEffect, useState, useRef } from 'react'
+import React from 'react'
 import styled from 'styled-components'
 import Proyecto from './Proyecto'
-import { XMasonry, XBlock } from "react-xmasonry";
+import { XBlock } from 'react-xmasonry'
+import ListingMasonry from '../ListingMasonry'
 
 const normalize = text => (text || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')
 
 const Proyectos = ({data,query}) => {
-    const containerRef = useRef(null);
-    const [columnWidth, setColumnWidth] = useState(400);
-
-    useEffect(() => {
-      function handleResize() {
-        if (!containerRef.current) return;
-        const w = containerRef.current.offsetWidth;
-        if (w < 640) setColumnWidth(Math.floor(w / 1));
-        else if (w < 1280) setColumnWidth(Math.floor(w / 2));
-        else setColumnWidth(Math.floor(w / 4));
-      }
-      handleResize();
-      window.addEventListener("resize", handleResize);
-      return () => window.removeEventListener("resize", handleResize);
-    }, []);
-
     const term = normalize(query)
     const articles = data.allSanityArticulosPage.nodes
     const filteredArticulos = !term ? articles : articles.filter(node =>
@@ -34,11 +19,11 @@ const Proyectos = ({data,query}) => {
     )
 
     return(
-        <Container ref={containerRef}>
+        <Container>
           <ResultContainer>
 
           </ResultContainer>
-          <ProyectosContainer targetBlockWidth={columnWidth} responsive={true}>
+          <ProyectosContainer>
             {query && <XBlock width={2}>
                 <EditorialHeading label="Búsqueda" title={query} count={filteredArticulos.length} />
             </XBlock>}
@@ -65,7 +50,7 @@ const Container = styled.div`
 const ResultContainer = styled.div`
     border-bottom: solid 1px black;
 `
-const ProyectosContainer = styled(XMasonry)`
+const ProyectosContainer = styled(ListingMasonry)`
     width: 100%;
     margin-bottom: 100px;
     article {

@@ -1,35 +1,21 @@
 import EditorialHeading from '../EditorialHeading'
 import BottomNavigation from '../BottomNavigation'
-import React, { useEffect, useState, useRef } from 'react'
+import React from 'react'
 import styled from 'styled-components'
-import { XMasonry, XBlock } from "react-xmasonry";
+import { XBlock } from 'react-xmasonry'
+import ListingMasonry from '../ListingMasonry'
 import ProyectoTag from './ProyectoTag';
 
-const Tags = ( {data: { tag, proyectos }, label = 'Etiqueta', responsiveListing = false }) => {
-
-    const containerRef = useRef(null);
-    const [{ columnWidth, singleColumn }, setGrid] = useState({ columnWidth: 400, singleColumn: false });
-
-    useEffect(() => {
-      function handleResize() {
-        if (!containerRef.current) return;
-        const w = containerRef.current.offsetWidth;
-        const compact = responsiveListing && w < 640;
-        setGrid({ columnWidth: Math.max(1, Math.floor(w / (compact ? 1 : 4))), singleColumn: compact });
-      }
-      handleResize();
-      window.addEventListener("resize", handleResize);
-      return () => window.removeEventListener("resize", handleResize);
-    }, [responsiveListing]);
+const Tags = ( {data: { tag, proyectos }, label = 'Etiqueta' }) => {
 
     return(
-        <CategoriasContainer ref={containerRef}>
-            <ProyectosContainer targetBlockWidth={columnWidth} responsive={false}>
-                <XBlock width={singleColumn ? 1 : columnWidth <= 170 ? 4 : 2}>
+        <CategoriasContainer>
+            <ProyectosContainer>
+                <XBlock width={2}>
                     <EditorialHeading label={label} title={tag.title} />
                 </XBlock>
                 {proyectos.nodes.map(( proyecto ) => (
-                    <XBlock key={proyecto._id} width={proyecto.destacado && !singleColumn ? '2' : '1'}>
+                    <XBlock key={proyecto._id} width={proyecto.destacado ? '2' : '1'}>
                         <ProyectoTag node={proyecto} />
                     </XBlock>
                 ))}
@@ -39,7 +25,7 @@ const Tags = ( {data: { tag, proyectos }, label = 'Etiqueta', responsiveListing 
     )
 }
 
-const ProyectosContainer = styled(XMasonry)`
+const ProyectosContainer = styled(ListingMasonry)`
     width: 100%;
 `
 
