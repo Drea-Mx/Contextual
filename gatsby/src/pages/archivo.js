@@ -1,3 +1,4 @@
+import BottomNavigation from '../components/BottomNavigation'
 import React from 'react'
 import Layout from "../components/layout/layout";
 import { graphql, Link } from "gatsby";
@@ -26,16 +27,6 @@ export const data = graphql`
     }
   }
 
-#Categorias
-    allSanityCategoriasPage(sort: {fields: order, order: ASC}) {
-    nodes {
-      _id
-      title
-      slug {
-        current
-      }
-    }
-  }
   sanitySettingsPage {
     title
     descriptionSite
@@ -105,13 +96,7 @@ function n(num, len = 2) {
             })}
           </ArchivoContainr>
 
-          <ul className='categories'>
-              {data.allSanityCategoriasPage.nodes.map(( node ) => {
-                  return (
-                      <li><Link to={`/categorias/${node.slug.current}`}><p>{node.title}</p></Link></li>
-                  )
-              })}
-          </ul>
+          <BottomNavigation />
         </Container>
     </Layout>
   )
@@ -131,49 +116,6 @@ const Container = styled.div`
           font-size: var(--headline-5) !important;
         }
       }
-    }
-    .categories {
-        position: sticky;
-        bottom: 0;
-        width: 100%;
-        display: flex;
-        flex-direction: row;
-        justify-content: space-around;
-        background-color: var(--white);
-        padding-top: 5px;
-        padding-bottom: 5px;
-        border-top: solid 1px var(--darkgray);
-        border-bottom: solid 1px var(--darkgray);
-        @media (max-width: 680px) {
-            overflow-x: scroll;
-            white-space:nowrap;
-            display: block;
-        }
-        li {
-            padding-bottom: 5px;
-            padding-top: 5px;
-            @media (max-width: 680px) {
-                display: inline-block;
-                padding: 5px 20px;
-            }
-            a {
-                display: flex;
-            }
-            img {
-                height: 15px;
-                margin-right: 10px;
-                filter: brightness(0%);
-                align-self: center;
-            }
-            &:hover {
-                a {
-                    color: var(--orange);
-                }
-                img {
-                    filter: brightness(100%);
-                }
-            }
-        }
     }
 `
 

@@ -1,4 +1,4 @@
-import { Link } from 'gatsby'
+import EditorialHeading from '../EditorialHeading'
 import BottomNavigation from '../BottomNavigation'
 import React, { useEffect, useState, useRef } from 'react'
 import styled from 'styled-components'
@@ -36,10 +36,12 @@ const Proyectos = ({data,query}) => {
     return(
         <Container ref={containerRef}>
           <ResultContainer>
-            {query && <div><h2 key={query}>Resultados de "{query}" ({filteredArticulos.length})</h2><Link to="/">Limpiar búsqueda</Link></div>}
-            {(filteredArticulos.length===0)&&<NoSearchResults>No hay resultados</NoSearchResults>}
+
           </ResultContainer>
           <ProyectosContainer targetBlockWidth={columnWidth} responsive={true}>
+            {query && <XBlock width={2}>
+                <EditorialHeading label="Búsqueda" title={query} count={filteredArticulos.length} />
+            </XBlock>}
             {filteredArticulos.map(( node ) => {
                 return (
                     <XBlock key={node._id} width={node.destacado ? '2' : '1'}>
@@ -48,6 +50,7 @@ const Proyectos = ({data,query}) => {
                 )
             })}
           </ProyectosContainer>
+          {!filteredArticulos.length && <NoSearchResults>No hay resultados</NoSearchResults>}
           <BottomNavigation />
         </Container>
     )
@@ -61,10 +64,6 @@ const Container = styled.div`
 `
 const ResultContainer = styled.div`
     border-bottom: solid 1px black;
-    text-align: center;
-    div { overflow-wrap: anywhere; padding-bottom: 16px; }
-    a { font: var(--meta) var(--mono); text-transform: uppercase; }
-    h2 { border-top: solid 1px black; padding: 16px; font-size: 1rem; }
 `
 const ProyectosContainer = styled(XMasonry)`
     width: 100%;

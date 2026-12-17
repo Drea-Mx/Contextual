@@ -51,18 +51,7 @@ export const query = graphql`
                     current
                 }
                 thumbnailForma
-                tags {
-                    title
-                }
-            }
-        }
-        tagsSection: allSanityTagsPage(sort: {fields: order, order: ASC}) {
-            nodes {
-                _id
-                title
-                slug {
-                    current
-                }
+                tags { title slug { current } }
             }
         }
     }

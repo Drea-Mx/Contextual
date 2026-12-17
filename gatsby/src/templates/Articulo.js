@@ -1,3 +1,4 @@
+import { navigationSurface } from '../components/EditorialHeading'
 import Related from '../components/Related';
 import { graphql, Link } from 'gatsby'
 import Layout from '../components/layout/layout'
@@ -173,25 +174,27 @@ export default function SinglePostPage({ data: { articulo, sanitySettingsPage, r
                             height={5}
                         />
                     </div>
-                    <div className='top'>
-                        <h2 className='headline-4'>{articulo.title}</h2>
-                        <button onClick={() => setBar(!bar)}>
-                            <img src='/arrowDown.svg' alt='Arrow' />
-                        </button>
-                    </div>
-                    <div className='bot'>
+                    <button
+                        className="top"
+                        type="button"
+                        aria-expanded={bar}
+                        aria-controls="article-info"
+                        aria-label={bar ? '− Información del artículo' : '+ Información del artículo'}
+                        onClick={() => setBar(open => !open)}
+                    >
+                        {bar ? '− Info' : '+ Info'}
+                    </button>
+                    <div id="article-info" className="bot" inert={bar ? undefined : ''}>
                         <div className='cont'>
                             <div className='left'>
                                 {articulo.autor.length > 0 && (
                                     <div className='autores'>
+                                        <p className="meta">Autoría</p>
                                         {articulo.autor.map(autor => (
-                                            <div className='author' key={autor._id}>
-                                                <p className='meta'>
-                                                    POR →{' '}
-                                                    {authorPaths[autor._id] ? (
-                                                        <Link to={authorPaths[autor._id]}>{autor.title}</Link>
-                                                    ) : autor.title}
-                                                </p>
+                                            <div className="author" key={autor._id}>
+                                                {authorPaths[autor._id] ? (
+                                                    <Link to={authorPaths[autor._id]}>{autor.title}</Link>
+                                                ) : autor.title}
                                                 {autor.descripcionAutor?.trim() && (
                                                     <p className='author-bio'>{autor.descripcionAutor}</p>
                                                 )}
@@ -204,36 +207,18 @@ export default function SinglePostPage({ data: { articulo, sanitySettingsPage, r
                                 </p>
                             </div>
                             <div className='der'>
-                                <div className='categorias'>
-                                    <p className='meta'>Categoría</p>
+                                {articulo.categoria && <div>
+                                    <p className="meta">Formato</p>
+                                    <Link to={`/categorias/${articulo.categoria.slug.current}`}>{articulo.categoria.title}</Link>
+                                </div>}
+                                {!!articulo.tags?.length && <div>
+                                    <p className="meta">Etiquetas</p>
                                     <ul>
-                                        <li className='icon'>
-                                            <Link to={`/categorias/${articulo.categoria.slug.current}`}>
-                                                <div className='texto'>
-                                                    <p>{articulo.categoria.title}</p>
-                                                </div>
-                                            </Link>
-                                        </li>
+                                        {articulo.tags.map(tag => (
+                                            <li key={tag._id}><Link to={`/etiquetas/${tag.slug.current}`}>{tag.title}</Link></li>
+                                        ))}
                                     </ul>
-                                    
-                                </div>
-                                <div className='tagsx'>
-                                    <p className='meta'>Temas</p>
-                                    <ul className='tags'>
-                                        {articulo.tags.map(( node ) => {
-                                            return (
-                                                <li key={node._id} className='icon'>
-                                                    <Link to={`/etiquetas/${node.slug.current}`}>
-                                                        <div className='texto'>
-                                                            <p>{node.title}</p>
-                                                        </div>
-                                                    </Link>
-                                                </li>
-                                            )
-                                        })}
-                                    </ul>
-                                </div>
-                                
+                                </div>}
                             </div>
                         </div>
                     </div>
@@ -264,6 +249,9 @@ const ProjectContainer = styled.section`
         background-color: white;
         transition: all 350ms ease-in-out;
         .bar {
+            position: absolute;
+            inset: 0 0 auto;
+            pointer-events: none;
             border-top: solid 1px black;
             div {
                 position: absolute !important;
@@ -273,156 +261,52 @@ const ProjectContainer = styled.section`
             }
         }
         .top {
-            display: flex;
-            -webkit-box-pack: justify;
-            justify-content: space-between;
-            padding: 10px 20px;
+            display: block;
+            width: 100%;
             height: 50px;
-            position: relative;
-            h2 {
-                line-height: 140%;
-                font-size: var(--headline-6);
-                letter-spacing: .02rem;
-                @media screen and (max-width: 650px){
-                    white-space: nowrap;
-                    overflow: hidden;
-                    text-overflow: ellipsis;
-                    width: 85%;
-                }
+            padding: 0 20px;
+            font: 400 1rem/1.4 var(--regular);
+            text-align: left;
+            color: inherit;
+            background: transparent;
+            &:focus-visible {
+                outline: 2px solid currentColor;
+                outline-offset: -6px;
             }
-            button {
-                background-color: white;
-                height: 40px;
-                position: absolute;
-                right: 0px;
-                top: 50%;
-                transform: translateY(-50%);
-                width: 35px;
-                img {
-                    width: 15px;
-                    margin-right: 20px;
-                    margin-left: 10px;
-                }
+            @media (hover: hover) {
+                &:hover { color: #FA4717; }
             }
         }
         .bot {
-            border-top: solid 1px #E6E6E6;
+            ${navigationSurface}
+            border-top: 1px solid #D1D1D1;
+            max-height: calc(100vh - var(--image-header) - 52px);
+            max-height: calc(100dvh - var(--image-header) - 52px);
+            overflow-y: auto;
+            overscroll-behavior: contain;
             .cont {
                 padding: 1.33rem;
-                display: flex;
-                @media (max-width: 680px) {
-                    flex-direction: column;
-                }
-                .left, .der {
-                    width: 50%;
-                    @media (max-width: 680px) {
-                        width: 100%;
-                    }
-                }
-                .left {
-                    .autores {
-                        display: grid;
-                        gap: 0.5rem;
-                        margin-bottom: 1.33rem;
-                    }
-                    .author-bio {
-                        margin-top: 0.5rem;
-                        width: 90%;
-                        @media (max-width: 680px) {
-                            width: 100%;
-                        }
-                    }
-                    .author a {
-                        font: inherit;
-                        letter-spacing: inherit;
-                        text-transform: inherit;
-                        color: inherit;
-                        cursor: pointer;
-                        &, &:hover, &:visited {
-                            text-decoration: none;
-                        }
-                        &:focus-visible {
-                            outline: 2px solid currentColor;
-                            outline-offset: 2px;
-                        }
-                    }
-                }
-                .der {
-                    a {
-                        font-size: 1rem;
-                    }
-                    @media (max-width: 680px) {
-                        margin-top: 30px;
-                    }
-                    .categorias {
-                       
-                        ul {
-                            margin-top: 10px;
-                            margin-bottom: 10px;
-                            display: block;
-                        }
-                        .icon {
-                            margin-right: 10px;
-                            display: inline-block;
-                            margin-bottom: 10px;
-                            a {
-                                background-color: var(--gray);
-                                padding: 10px;
-                                border-radius: 3px;
-                                display: flex;
-                                justify-content: center;
-                                align-items: center;
-                                flex-direction: row;
-                                border: solid 1px transparent;
-                                &:hover {
-                                    border: solid 1px black;
-                                }
-                                .imagen {
-                                    display: block;
-                                    margin-right: 5px;
-                                    img {
-                                        height: 10px;
-                                    }
-                                }
-                                p {
-                                    align-self: center;
-                                    justify-self: center;
-                                    color: black;
-                                    margin-bottom: 0;
-                                }
-                            }
-                        }
-                    }
-                    .tagsx {
-                        margin-top: 50px;
-                        @media (max-width: 680px) {
-                            margin-top: 20px;
-                        }
-                    }
-                    .tags {
-                        display: block;
-                        padding-top: 20px;
-                        .icon {
-                            margin-right: 10px;
-                            display: inline-block;
-                            margin-bottom: 10px;
-                            a {
-                                background-color: var(--gray);
-                                padding: 8px 10px;
-                                border-radius: 3px;
-                                display: flex;
-                                flex-direction: row;
-                                border: solid 1px transparent;
-                                &:hover {
-                                    border: solid 1px black;
-                                }
-                                p {
-                                    color: black
-                                }
-                            }
-                        }
-                    }
-                }
+                padding-bottom: calc(1.33rem + env(safe-area-inset-bottom));
+                display: grid;
+                grid-template-columns: 1fr 1fr;
+                gap: 1.33rem;
+                @media (max-width: 680px) { grid-template-columns: 1fr; }
+            }
+            .autores, .der {
+                display: grid;
+                align-content: start;
+                gap: 1.33rem;
+            }
+            .autores { margin-bottom: 1.33rem; gap: 12px; }
+            .author-bio { margin-top: 8px; max-width: 650px; }
+            .der .meta { margin-bottom: 12px; }
+            ul { display: flex; flex-wrap: wrap; gap: 12px 24px; list-style: none; }
+            a { display: inline-block; }
+            @media (max-width: 680px) {
+                a { padding: 10px 0; }
+                ul { row-gap: 0; }
+                .autores, .der { gap: 8px; }
+                .der .meta { margin-bottom: 0; }
             }
         }
     }

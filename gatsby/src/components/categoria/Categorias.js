@@ -1,12 +1,20 @@
+import EditorialHeading from '../EditorialHeading'
 import BottomNavigation from '../BottomNavigation'
 import React, { useEffect, useState, useRef } from 'react'
 import styled from 'styled-components'
 import { XMasonry, XBlock } from "react-xmasonry";
-import { Link } from 'gatsby';
+
 import ProyectoCat from './ProyectoCat';
 
-const Categorias = ( {data: { categoria, proyectos, tagsSection } }) => {
+const Categorias = ( {data: { categoria, proyectos } }) => {
 
+    const bySlug = new Map()
+    for (const post of proyectos.nodes) {
+        for (const tag of post.tags || []) {
+            if (tag?.slug?.current) bySlug.set(tag.slug.current, tag)
+        }
+    }
+    const tags = Array.from(bySlug.values()).sort((a, b) => a.title.localeCompare(b.title, 'es'))
     const containerRef = useRef(null);
     const [columnWidth, setColumnWidth] = useState(400);
 
@@ -24,23 +32,8 @@ const Categorias = ( {data: { categoria, proyectos, tagsSection } }) => {
     return(
         <CategoriasContainer ref={containerRef}>
             <ProyectosContainer targetBlockWidth={columnWidth} responsive={false}>
-                <XBlock width={2}>
-                    <div className='hero'>
-                        <h3 className='meta'>Formato</h3>
-                        <div className='title'>
-                            <h1 className='headline-2'>{categoria.title}</h1>
-                        </div>
-                        <div className='tags'>
-                            <p className='meta'>Categorías</p>
-                            <ul>
-                                {tagsSection.nodes.map(( tag ) => (
-                                    <li key={tag._id}>
-                                        <Link to={`/etiquetas/${tag.slug.current}`}>{tag.title}</Link>
-                                    </li>
-                                ))}
-                            </ul>
-                        </div>
-                    </div>
+                <XBlock width={columnWidth <= 170 ? 4 : 2}>
+                    <EditorialHeading label="Formato" title={categoria.title} tags={tags} />
                 </XBlock>
                 {proyectos.nodes.map(( proyecto ) => (
                     <XBlock width={proyecto.destacado ? '2' : '1'}>
@@ -61,31 +54,6 @@ const CategoriasContainer = styled.div`
     width: 100%;
     position: relative;
     padding-top: 60px;
-    .hero {
-        background-color: var(--gray);
-        padding: 50px 20px 20px 20px;
-        border-radius: 0 0 24px 0;
-        margin-bottom: 25px;
-        margin-right: 25px;
-        @media screen and (max-width: 650px){ margin-right: 0; border-radius: 0; }
-        h3 { margin-bottom: 28px; }
-        .title { display: flex; }
-        .tags {
-            margin-top: 32px;
-            .meta { margin-bottom: 18px; opacity: 0.75; }
-            li { display: inline-block; margin-right: 10px; margin-bottom: 10px; }
-            a {
-                background-color: var(--darkgray);
-                color: var(--black);
-                padding: 8px 10px;
-                border-radius: 3px;
-                display: flex;
-                flex-direction: row;
-                border: solid 1px transparent;
-                &:hover { border: solid 1px var(--orange); }
-            }
-        }
-    }
     article {
         padding: 1.33rem 1.33rem 2.66rem 1.33rem;
         .icon { display: none; }
