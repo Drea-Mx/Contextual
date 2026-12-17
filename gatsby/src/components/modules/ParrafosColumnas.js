@@ -15,19 +15,18 @@ const ParrafosColumnas = ({data}) => {
 }
 
 const ParrafosContainer = styled.section`
-padding: 48px 20px;
+padding-inline: 20px;
 .columns {
     column-count: 2;
     column-gap: 20px;
     max-width: 960px;
-    margin: 50px auto;
+    margin: 0 auto;
     @media (max-width: 650px) {
         column-count: 1;
         width: 100%;
-        p {
-            padding: 8px 0;
-        }
     }
+    /* Keep the gap between paragraphs, never below a balanced column. */
+    p + p { margin-top: 16px; }
     ul {
         list-style: disc;
     }

@@ -110,10 +110,4 @@ const Caption = styled.figcaption`
 
 export const ImageSection = styled.section.attrs({ className: 'editorial-image' })`
     --edge: clamp(20px, 5.5vw, 112px);
-    --pause: clamp(24px, 3vw, 48px);
-    padding-block: var(--pause);
-    & + .editorial-image { padding-top: 0; }
-    &:has(+ .editorial-image) { padding-bottom: 20px; }
-    section:not(.editorial-image) + & { padding-top: 0; }
-    &:has(+ section:not(.editorial-image)) { padding-bottom: 0; }
 `

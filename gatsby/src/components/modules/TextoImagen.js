@@ -46,10 +46,9 @@ const TextoImagen = ({data}) => {
 
 const TextoImagenContainer = styled.section`
     display: flex;
-    padding: 48px 24px;
+    padding-inline: 24px;
     @media (max-width: 650px) {
         flex-direction: column;
-        margin-bottom: 20px;
     }
     .meta {
         text-transform: none;
@@ -63,6 +62,9 @@ const TextoImagenContainer = styled.section`
     .iz {
         p {
             padding-top: 5px;
+            @media (min-width: 651px) {
+                &:empty { padding-top: 0; }
+            }
         }
         a {
             color: #666666;
@@ -87,6 +89,7 @@ const TextoImagenContainer = styled.section`
             }
             p {
                 margin-bottom: 10px;
+                &:last-child { margin-bottom: 0; }
             }
         }
         .texto.true {

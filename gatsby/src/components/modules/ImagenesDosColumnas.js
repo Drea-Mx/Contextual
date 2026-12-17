@@ -66,11 +66,13 @@ const ImagenesDosColumnas = ({data}) => {
 
 const ImagenesDosColumnasContainer = styled.section`
     display: flex;
-    padding: 48px 0;
     @media (max-width: 650px) {
-        padding: 20px;
+        padding-inline: 20px;
         flex-direction: column;
-        padding-bottom: 0;
+    }
+    .element:last-child .meta p:last-child { padding-bottom: 0 !important; }
+    @media (min-width: 651px) {
+        .element .meta p:last-child { padding-bottom: 0; }
     }
     .meta {
         text-transform: none;
@@ -79,7 +81,7 @@ const ImagenesDosColumnasContainer = styled.section`
         width: 50%;
         @media (max-width: 650px) {
             width: 100%;
-            margin-bottom: 20px;
+            &:first-child { margin-bottom: 20px; }
             p {
                 padding: 5px 0 !important;
             }
@@ -107,6 +109,7 @@ const ImagenesDosColumnasContainer = styled.section`
 
 export default ImagenesDosColumnas
 const Diptych = styled(ImageSection)`
+    padding-block: ${p => p.$surface ? 'clamp(24px, 3vw, 48px)' : '0'};
     background-color: ${p => p.$surface || 'transparent'};
     > figure { margin: 0; min-width: 0; }
     padding-inline: ${p => p.$framed ? 'var(--edge)' : '0'};

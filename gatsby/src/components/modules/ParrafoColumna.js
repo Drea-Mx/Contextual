@@ -15,7 +15,6 @@ const ParrafoColumna = ({data}) => {
 }
 
 const ParrafoColumnaContainer = styled.section`
-padding: 48px 0;
 .columns {
     column-count: 1;
     column-gap: 20px;
@@ -44,8 +43,10 @@ padding: 48px 0;
         }
     }
     p {
-            padding: 8px 0;
-        }
+        padding: 8px 0;
+        &:first-child { padding-top: 0; }
+        &:last-child { padding-bottom: 0; }
+    }
     a {
         text-decoration: underline;
     }

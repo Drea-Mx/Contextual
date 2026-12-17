@@ -3,10 +3,10 @@ import styled from 'styled-components'
 import BlockContent from '@sanity/block-content-to-react';
 
 const Blockquote = ({data}) => {
+    const hasAuthor = data._rawAutor?.some(block =>
+        block.children?.some(span => span.text?.trim())
+    );
     if (data.editorialTreatment === 'quote') {
-        const hasAuthor = data._rawAutor?.some(block =>
-            block.children?.some(span => span.text?.trim())
-        );
         return (
             <TypographicQuote data-style={data.typographicStyle === 'italic' ? 'italic' : 'regular'}>
                 <blockquote>{data.frase}</blockquote>
@@ -22,11 +22,9 @@ const Blockquote = ({data}) => {
             <div className='frase'>
                 <div className='ri'>
                     <h2 className='headline-3'>{data.frase}</h2>
-                    <p className='meta'>
-                        <BlockContent
-                            blocks={data._rawAutor}
-                        />
-                    </p>
+                    {hasAuthor && (
+                        <div className='meta'><BlockContent blocks={data._rawAutor} /></div>
+                    )}
                 </div>
                 
             </div>
@@ -37,7 +35,6 @@ const Blockquote = ({data}) => {
 const TypographicQuote = styled.figure`
     max-width: 650px;
     margin: 0 auto;
-    padding: 48px 0;
     background: #fff;
     color: var(--black);
     text-align: left;
@@ -72,7 +69,7 @@ const TypographicQuote = styled.figure`
         outline-offset: 2px;
     }
     @media (max-width: 680px) {
-        padding: 40px 20px;
+        padding-inline: 20px;
         blockquote { font-size: 24px; }
     }
 `
@@ -80,12 +77,10 @@ const TypographicQuote = styled.figure`
 const BlockquoteContainer = styled.section`
     width: 650px;
     margin: 0 auto;
-    padding: 48px 0;
     @media (max-width: 650px) {
         width: 100%;
-        padding: 50px 20px 0;
+        padding-inline: 20px;
         border-top: solid 1px #E6E6E6;
-        margin-top: 20px;
         margin-bottom: 0px;
         @media (max-width: 650px) {
             border: none;
