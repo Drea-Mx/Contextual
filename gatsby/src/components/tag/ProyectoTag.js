@@ -2,24 +2,9 @@ import React from 'react'
 import styled from 'styled-components'
 import { GatsbyImage, getImage } from "gatsby-plugin-image"
 import { Link } from 'gatsby'
+import ArticleCardMetadata from '../ArticleCardMetadata'
 
 const ProyectoTag = ({node}) => {
-
-    let dt = new Date(node.fecha)
-
-
-    dt.setTime(dt.getTime()+dt.getTimezoneOffset()*60*1000);
-    const offset = +210; //Timezone offset for EST in minutes.
-    const estDate = new Date(dt.getTime() + offset*60*1000);
-
-    const year = estDate.getFullYear() // 2019
-    const month = estDate.toLocaleString('es-ES', { month: 'short' });
-    const dia = estDate.getDate() // 23
-
-
-    function n(num, len = 2) {
-        return `${num}`.padStart(len, '0');
-      }
 
     return(
         <ProyectoContainer className={`${node.destacado === true ? 'destacado' : 'undefined'} ${node.cover && node.cover} ${node.thumbnailForma && node.thumbnailForma}` }>
@@ -36,14 +21,7 @@ const ProyectoTag = ({node}) => {
                 <div className='texto'>
                     <h2>{node.title}</h2>
                     <p>{node.headline}</p>
-                    <div className='meta'>
-                        <ul>
-                            <li>{`${n(dia)}.${n(month)}.${n(year)}`}</li>
-                            <li>{node.categoria ?  node.categoria.title : ''}</li>
-                            <li>{node.autor ? node.autor.title : ''}</li>
-                            <li>{node.lecturaDeXMinutos ? node.lecturaDeXMinutos : ''} min</li>
-                        </ul>
-                    </div>
+                    <ArticleCardMetadata node={node} />
                 </div>
                 </Link>
         </ProyectoContainer>
@@ -68,20 +46,6 @@ const ProyectoContainer = styled.article`
             font-size: var(--paragraph);
             letter-spacing: .025rem;
 	        line-height: 132%;
-        }
-        ul {
-            width: 100%;
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            grid-gap: 5px;
-            li {
-                font-family: var(--mono);
-                text-transform: uppercase;
-                font-size: 0.64rem;
-            }
-            .autores {
-                display: none;
-            }
         }
     }
     &:hover {
