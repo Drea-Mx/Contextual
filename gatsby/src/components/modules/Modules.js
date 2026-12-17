@@ -24,6 +24,24 @@ const modulesArr = [
   { name: "video", comp: Video },
 ];
 
+function rhythm(module) {
+  switch (module.name) {
+    case "parrafoColumna":
+      return "text";
+    case "parrafosColumnas":
+      return "text-columns";
+    case "headline":
+      return "heading";
+    case "blockquote":
+      return module.editorialTreatment === "quote" ? "quote" : "heading";
+    case "imagenFullscreen":
+    case "imagenesDosColumnas":
+      return "image";
+    default:
+      return module.name;
+  }
+}
+
 const Modules = ({ editorialModule, props }) => {
   let final_arr = [];
 
@@ -38,25 +56,51 @@ const Modules = ({ editorialModule, props }) => {
   return (
     <ModulesWrapper>
       {final_arr.map((Module, i) => (
-        <Module.comp key={i} data={{ ...Module }} props={props} />
+        <div key={Module._key || i} data-rhythm={rhythm(Module)}>
+          <Module.comp data={Module} props={props} />
+        </div>
       ))}
     </ModulesWrapper>
   );
 };
 
 const ModulesWrapper = styled.div`
-p, li {
+  --transition-gap: 48px;
+  --before-heading: 56px;
+  --after-heading: 20px;
+  --image-gap: 24px;
+  --column-change: 40px;
+  --text-video: 72px;
   @media (max-width: 680px) {
-      font-size: 1rem !important;
+    --transition-gap: 40px;
+    --before-heading: 48px;
+    --after-heading: 16px;
+    --image-gap: 20px;
+    --column-change: 32px;
+    --text-video: 56px;
   }
-}
 
-.meta p, .meta {
+  /* Each boundary belongs to the incoming module. */
+  > [data-rhythm] { display: flow-root; padding-top: var(--transition-gap); }
+  > [data-rhythm="text-columns"] + [data-rhythm="text-columns"],
+  > [data-rhythm="text"] + [data-rhythm="text"] { padding-top: 16px; }
+  > [data-rhythm="text"] + [data-rhythm="text-columns"],
+  > [data-rhythm="text-columns"] + [data-rhythm="text"] { padding-top: var(--column-change); }
+  > [data-rhythm|="text"] + [data-rhythm="video"],
+  > [data-rhythm="video"] + [data-rhythm|="text"] { padding-top: var(--text-video); }
+  > [data-rhythm="image"] + [data-rhythm="image"] { padding-top: var(--image-gap); }
+  > [data-rhythm="heading"] { padding-top: var(--before-heading); }
+  > [data-rhythm="heading"] + [data-rhythm] { padding-top: var(--after-heading); }
+  > [data-rhythm="largeQuote"],
+  > [data-rhythm="largeQuote"] + [data-rhythm] { padding-top: 56px; }
+
   @media (max-width: 680px) {
-    font-size: var(--meta) !important;
-    line-height: 140%;
+    p, li { font-size: 1rem !important; }
+    .meta p, .meta {
+      font-size: var(--meta) !important;
+      line-height: 140%;
+    }
   }
-}
 `;
 
 export default Modules;

@@ -6,7 +6,6 @@ import BlockContent from '@sanity/block-content-to-react';
 const Video = ({data}) => {
 
 const VideoContainer = styled.section`
-    padding: 48px 0;
     width: ${data.videoSize}%;
     margin: 0 auto;
     .cont {
@@ -29,6 +28,7 @@ const VideoContainer = styled.section`
     }
     p {
         padding: 5px 20px;
+        &:last-child { padding-bottom: 0; }
     }
     a {
             color: #666666;
@@ -42,7 +42,7 @@ const VideoContainer = styled.section`
                 {Parser(data.embedUrl)}
             </div>
             <div className='meta'>
-            `   <BlockContent
+                <BlockContent
                     blocks={data._rawCaption}
                 />
             </div>

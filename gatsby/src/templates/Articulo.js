@@ -144,27 +144,29 @@ export default function SinglePostPage({ data: { articulo, sanitySettingsPage, r
                 </div>
 
                 )}
-                <Modules editorialModule={player ? modules.slice(1) : modules} />
+                <ArticleBody>
+                    <Modules editorialModule={player ? modules.slice(1) : modules} />
 
-                {articulo.linksDeReferencia.length === 0 ?
-                    ''
-                    :
-                    <LinksReferencia>
-                        <div className='linksCont'>
-                            <p>Links de Referencia<img src='/flecha.svg' alt='Flecha abajo' /></p>
-                            <ul>
-                                {articulo.linksDeReferencia.map(( link ) => {
-                                    return (
-                                        <li key={link._key}>
-                                            <a rel="noreferrer" target='_blank' href={link.url}>{link.texto}</a>
-                                        </li>
-                                    )
-                                })}
-                            </ul>
-                        </div>
-                    </LinksReferencia>
-                }
+                    {articulo.linksDeReferencia.length === 0 ?
+                        ''
+                        :
+                        <LinksReferencia>
+                            <div className='linksCont'>
+                                <p>Links de Referencia<img src='/flecha.svg' alt='Flecha abajo' /></p>
+                                <ul>
+                                    {articulo.linksDeReferencia.map(( link ) => {
+                                        return (
+                                            <li key={link._key}>
+                                                <a rel="noreferrer" target='_blank' href={link.url}>{link.texto}</a>
+                                            </li>
+                                        )
+                                    })}
+                                </ul>
+                            </div>
+                        </LinksReferencia>
+                    }
 
+                </ArticleBody>
                 <Related key={relatedIds.join(",")} posts={related.nodes} ids={relatedIds} />
                 <div className={bar ? 'cortinilla open' : 'cortinilla'}>
                     <div className='bar'>
@@ -659,9 +661,15 @@ const BarProgress = styled(ProgressBar)`
 `
 
 
+const ArticleBody = styled.div`
+    padding-bottom: 64px;
+    @media (max-width: 680px) { padding-bottom: 48px; }
+`
+
 const LinksReferencia = styled.section`
     border-top: solid 1px var(--gray);
-    padding: 20px;
+    margin-top: 32px;
+    padding: 20px 20px 0;
     .linksCont {
         width: 350px;
         margin: 0 auto;

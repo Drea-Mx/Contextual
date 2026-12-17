@@ -12,14 +12,13 @@ const Audio = ({data}) => {
 
 const AudioContainer = styled.section`
     display: flex;
-    padding: 48px 20px;
+    padding-inline: 20px;
 
     iframe {
         width: 60%;
-        margin: 50px auto;
+        margin: 0 auto;
         @media (max-width: 680px) {
             width: 100%;
-            margin: 0 auto;
         }
     }
 

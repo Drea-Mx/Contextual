@@ -36,7 +36,6 @@ const Fullscreen = styled(ImageSection)`
         if ($mode === 'bleed') return '100%'
         return `${$size || 100}%`
     }};
-    ${({ $mode }) => $mode === 'reading' && '--pause: 12px;'}
     ${({ $mode }) => $mode === 'custom' && '@media (max-width: 680px) { min-width: min(95%, calc(100% - 40px)); }'}
     figcaption { padding-inline: ${({ $mode, $size }) => $mode === 'bleed' || (!$mode && !$size) ? '20px' : '0'}; }
 `
@@ -49,9 +48,9 @@ const Historical = ({data}) => {
 const ImagenFullscreenContainer = styled.section`
 width: ${data.imageSize}%;
 margin: 0 auto;
-padding: 48px 0;
     .caption {
-        padding: 12px 16px;
+        padding: 12px 16px 0;
+        &:empty { padding: 0; }
     }
     .meta {
         text-transform: none;
