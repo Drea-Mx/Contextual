@@ -1,9 +1,32 @@
+import ImageFigure, { Attribution, ImageSection } from './ImageFigure'
 import React from 'react'
 import { GatsbyImage, getImage } from "gatsby-plugin-image"
 import styled from 'styled-components'
 import BlockContent from '@sanity/block-content-to-react';
 
+const surfaces = { gray: '#F7F7F7', orange: '#FEE3DC', green: '#F4F9F5' }
+
 const ImagenesDosColumnas = ({data}) => {
+    if (data.composition || data.captionLayout || data.credits1 || data.credits2 || data.sharedCredits || data.sharedCaption) {
+        const shared = data.captionLayout === 'shared'
+        const framed = data.composition && data.composition !== 'continuous'
+        const surface = data.composition === 'framed' && surfaces[data.surface]
+        const first = data.composition === 'asymmetric'
+            ? (data.dominantImage === 'second' ? 40 : 60) : 50
+        return (
+            <Diptych $surface={surface} $framed={framed} $ratio={`${first}fr ${100 - first}fr`}>
+                <figure>
+                    <div className="pair">
+                        {[1, 2].map(i => <ImageFigure key={i} photo={data[`imagen${i}`]}
+                            sizes={`(max-width: 680px) 100vw, ${i === 1 ? first : 100 - first}vw`}
+                            caption={shared ? null : data[`_rawCaption${i}`]}
+                            credits={shared ? null : data[`credits${i}`]} />)}
+                    </div>
+                    {shared && <Attribution caption={data.sharedCaption} credits={data.sharedCredits} />}
+                </figure>
+            </Diptych>
+        )
+    }
     const imageOneGatsby = getImage(data.imagen1.asset);
     const imageTwoGatsby = getImage(data.imagen2.asset);
     return(
@@ -11,6 +34,7 @@ const ImagenesDosColumnas = ({data}) => {
             <div className='image1 element'>
                 <div className='image'>
                     <GatsbyImage
+                        sizes="(max-width: 650px) 110vw, 55vw"
                         image={imageOneGatsby}
                         alt={data.imagen1.alt}
                     />
@@ -24,6 +48,7 @@ const ImagenesDosColumnas = ({data}) => {
             <div className='image2 element'>
                 <div className='image'>
                     <GatsbyImage
+                        sizes="(max-width: 650px) 110vw, 55vw"
                         image={imageTwoGatsby}
                         alt={data.imagen2.alt}
                     />
@@ -81,3 +106,20 @@ const ImagenesDosColumnasContainer = styled.section`
 `
 
 export default ImagenesDosColumnas
+const Diptych = styled(ImageSection)`
+    background-color: ${p => p.$surface || 'transparent'};
+    > figure { margin: 0; min-width: 0; }
+    padding-inline: ${p => p.$framed ? 'var(--edge)' : '0'};
+    .pair {
+        display: grid;
+        grid-template-columns: ${p => p.$ratio};
+        align-items: start;
+        gap: ${p => p.$framed ? 'clamp(20px, 3vw, 64px)' : '1px'};
+    }
+    figcaption { padding-inline: ${p => p.$framed ? '0' : '20px'}; }
+    figcaption, figcaption p { margin-inline: 0; text-indent: 0; }
+    @media (max-width: 680px) {
+        .pair { grid-template-columns: 100%; gap: ${p => p.$framed ? '24px' : '1px'}; }
+        .pair figure:first-child figcaption { margin-bottom: 18px; }
+    }
+`

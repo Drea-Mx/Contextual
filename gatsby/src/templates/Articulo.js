@@ -232,6 +232,10 @@ export default function SinglePostPage({ data: { articulo, sanitySettingsPage, r
 }
 
 const ProjectContainer = styled.section`
+    --image-header: 60px;
+    @media (max-width: 680px) {
+        --image-header: ${({ $navSize }) => $navSize ?? 60}px;
+    }
     position: relative;
     .cortinilla.open {
         top: auto !important;
@@ -876,10 +880,15 @@ export const query = graphql`
                 ... on SanityImagenFullscreen {
                     _key
                     _type
+                    composition
+                    heightMode
+                    containPortrait
+                    credits
                     _rawCaption
                     imageSize
                     image {
                     alt
+                    crop { top bottom left right }
                     asset {
                         gatsbyImageData(
                         layout: FULL_WIDTH
@@ -892,9 +901,18 @@ export const query = graphql`
                 ... on SanityImagenesDosColumnas {
                     _key
                     _type
+                    composition
+                    surface
+                    dominantImage
+                    captionLayout
+                    credits1
+                    credits2
+                    sharedCaption
+                    sharedCredits
                     _rawCaption1
                     imagen1 {
                     alt
+                    crop { top bottom left right }
                     asset {
                         gatsbyImageData(
                         layout: FULL_WIDTH
@@ -906,6 +924,7 @@ export const query = graphql`
                     _rawCaption2
                     imagen2 {
                     alt
+                    crop { top bottom left right }
                     asset {
                         gatsbyImageData(
                         layout: FULL_WIDTH
@@ -930,10 +949,16 @@ export const query = graphql`
                 ... on SanityTextoImagen {
                     _key
                     _type
+                    imagePosition
+                    imageRatio
+                    captionMode
+                    photoCaption
+                    credits
                     _rawTexto
                     capitalizar
                     imagen {
                     alt
+                    crop { top bottom left right }
                     asset {
                         gatsbyImageData(
                         layout: FULL_WIDTH

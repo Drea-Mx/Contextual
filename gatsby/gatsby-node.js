@@ -190,6 +190,29 @@ exports.createSchemaCustomization = ({ actions }) => {
     type SanitySettingsPage implements Node {
       bottomNavigation: JSON
     }
+    type SanityImagenFullscreen {
+      composition: String
+      heightMode: String
+      containPortrait: Boolean
+      credits: JSON
+    }
+    type SanityImagenesDosColumnas {
+      composition: String
+      surface: String
+      dominantImage: String
+      captionLayout: String
+      credits1: JSON
+      credits2: JSON
+      sharedCaption: JSON
+      sharedCredits: JSON
+    }
+    type SanityTextoImagen {
+      imagePosition: String
+      imageRatio: String
+      captionMode: String
+      photoCaption: JSON
+      credits: JSON
+    }
     type SanityBlockquote {
       editorialTreatment: String
       typographicStyle: String
