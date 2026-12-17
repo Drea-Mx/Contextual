@@ -179,10 +179,11 @@ export default function SinglePostPage({ data: { articulo, sanitySettingsPage, r
                         type="button"
                         aria-expanded={bar}
                         aria-controls="article-info"
-                        aria-label={bar ? '− Información del artículo' : '+ Información del artículo'}
+                        aria-label="+ Información del artículo"
                         onClick={() => setBar(open => !open)}
                     >
-                        {bar ? '− Info' : '+ Info'}
+                        + Info
+                        <img src="/arrowDown.svg" width="15" alt="" aria-hidden="true" />
                     </button>
                     <div id="article-info" className="bot" inert={bar ? undefined : ''}>
                         <div className='cont'>
@@ -261,7 +262,17 @@ const ProjectContainer = styled.section`
             }
         }
         .top {
-            display: block;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            white-space: nowrap;
+            img {
+                width: 15px;
+                height: auto;
+                flex-shrink: 0;
+                pointer-events: none;
+            }
+            &[aria-expanded="false"] img { transform: rotate(180deg); }
             width: 100%;
             height: 50px;
             padding: 0 20px;
