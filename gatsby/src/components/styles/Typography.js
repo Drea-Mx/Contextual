@@ -79,7 +79,6 @@ export const Typography = createGlobalStyle`
 }
 
 html {
-      scroll-behavior: smooth;
       font-size: 18px !important;
     }
 
