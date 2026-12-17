@@ -183,6 +183,7 @@ export default function SinglePostPage({ data: { articulo, sanitySettingsPage, r
                         onClick={() => setBar(open => !open)}
                     >
                         {bar ? '− Info' : '+ Info'}
+                        <img src="/arrowDown.svg" width="15" alt="" aria-hidden="true" />
                     </button>
                     <div id="article-info" className="bot" inert={bar ? undefined : ''}>
                         <div className='cont'>
@@ -261,7 +262,11 @@ const ProjectContainer = styled.section`
             }
         }
         .top {
-            display: block;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            img { pointer-events: none; }
+            &[aria-expanded="false"] img { transform: rotate(180deg); }
             width: 100%;
             height: 50px;
             padding: 0 20px;
