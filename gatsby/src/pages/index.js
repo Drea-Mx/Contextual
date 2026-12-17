@@ -15,6 +15,7 @@ export const data = graphql`
     }
 
   sanitySettingsPage {
+    navSize
     title
     descriptionSite
     siteImage {

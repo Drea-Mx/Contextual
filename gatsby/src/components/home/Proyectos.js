@@ -1,6 +1,6 @@
 import EditorialHeading from '../EditorialHeading'
 import BottomNavigation from '../BottomNavigation'
-import React, { useEffect, useState, useRef } from 'react'
+import React, { useEffect, useState, useRef, useMemo, useCallback } from 'react'
 import styled from 'styled-components'
 import Proyecto from './Proyecto'
 import { XMasonry, XBlock } from "react-xmasonry";
@@ -11,8 +11,42 @@ const normalize = text => (text || '').toLowerCase().normalize('NFD').replace(/[
 // target on mount and resize so Home always uses its initial composition.
 const homeTarget = 400
 
+// Use the effective thumbnail ratio, including any existing editorial crop.
+function homeScale(node) {
+    const image = node.imagenDeCover?.asset?.gatsbyImageData
+    const ratio = image?.height ? image.width / image.height : undefined
+    const compact = node.cover === 'podcast' || node.thumbnailForma === 'circulo'
+        || (node.cover === 'conThumbnail' && ratio < 1)
+    return { ratio, scale: node.destacado ? 'large' : compact ? 'small' : 'medium' }
+}
+
+// The text always keeps its full width and natural height. Only the image
+// responds to the measured copy, so changing it cannot resize the observer target.
+function setCopyHeight(element, height) {
+    element.parentElement.style.setProperty('--copy', Math.ceil(height) + 'px')
+}
+
+function useCopyMeasure(masonry, enabled) {
+    const observer = useMemo(() => {
+        if (!enabled || typeof ResizeObserver === 'undefined') return null
+        return new ResizeObserver(entries => {
+            for (const { target, contentRect } of entries) {
+                if (target.isConnected) setCopyHeight(target, contentRect.height)
+            }
+            masonry.current?.update()
+        })
+    }, [enabled, masonry])
+    useEffect(() => () => observer?.disconnect(), [observer])
+    return useCallback(element => {
+        if (!element) return
+        setCopyHeight(element, element.getBoundingClientRect().height)
+        observer?.observe(element)
+    }, [observer])
+}
+
 const Proyectos = ({data,query}) => {
     const masonry = useRef(null)
+    const measureCopy = useCopyMeasure(masonry, !query)
     const containerRef = useRef(null);
     const [searchWidth, setSearchWidth] = useState(400);
 
@@ -54,6 +88,7 @@ const Proyectos = ({data,query}) => {
           </ResultContainer>
           <ProyectosContainer
               ref={masonry}
+              style={!query ? { '--mobile-header': (data.sanitySettingsPage?.navSize ?? 60) + 'px' } : undefined}
               targetBlockWidth={query ? searchWidth : homeTarget}
               responsive={Boolean(query)}
           >
@@ -63,7 +98,7 @@ const Proyectos = ({data,query}) => {
             {filteredArticulos.map(( node ) => {
                 return (
                     <XBlock key={node._id} width={node.destacado ? '2' : '1'}>
-                        <Proyecto node={node} />
+                        <Proyecto node={node} {...(!query && homeScale(node))} measureCopy={query ? undefined : measureCopy} />
                     </XBlock>
                 )
             })}
@@ -117,6 +152,63 @@ const ProyectosContainer = styled(XMasonry)`
     .podcast { .texto { .icon { filter: brightness(0%); } h2 { color: var(--black); } } }
     .redondeado .image { border-radius: 24%; overflow: hidden; }
     .circulo .image { border-radius: 100%; overflow: hidden; }
+
+    article[data-scale] {
+        --header: 60px;
+        --window: 100vh;
+        @supports (height: 100svh) { --window: 100svh; }
+        @media (max-width: 680px) { --header: var(--mobile-header); }
+        --usable: calc(var(--window) - var(--header) - 46px);
+        --budget: 0.5;
+        --portrait-budget: 0.68;
+        --title: clamp(28px, var(--headline-4), 30px);
+        --frame: 0px;
+        /* XMasonry rounds block heights to whole pixels. Reserve the gap once. */
+        padding: 0 24px 49px;
+
+        &[data-scale='small'] {
+            --budget: 0.4;
+            --portrait-budget: 0.58;
+            --title: clamp(22px, var(--headline-4), 24px);
+            max-width: 390px;
+            margin-inline: auto;
+        }
+        &[data-scale='large'] {
+            --budget: 0.65;
+            --portrait-budget: 0.78;
+            --title: clamp(36px, var(--headline-2), 40px);
+            padding-inline: 12px;
+            .texto { padding: 0; }
+        }
+        &[data-portrait] { --budget: var(--portrait-budget); --extra: 6rem; }
+        &.sinThumbnail { --frame: 60px; }
+        .texto h2 { font-size: var(--title); }
+        a { display: block; }
+        /* Keep the reading measure independent of the measured copy height. */
+        &:not(.circulo):not(.redondeado) a {
+            max-width: max(20rem, calc(var(--usable) * var(--budget) * var(--photo-ratio) + var(--frame) + var(--extra, 0px)));
+            margin-inline: auto;
+        }
+        .image {
+            --room: calc(var(--usable) - var(--frame) - 1.33rem - var(--copy, 0px) - 12px);
+            --limit: calc(var(--usable) * var(--budget));
+            --photo-height: clamp(var(--usable) * 0.24, var(--room), var(--limit));
+            max-width: calc(var(--photo-height) * var(--photo-ratio));
+        }
+        &[data-portrait] .image {
+            --photo-height: clamp(var(--limit) * 0.96, var(--room), var(--limit));
+        }
+        &.circulo .image, &.redondeado .image { margin-inline: auto; }
+        @media (max-width: 650px) {
+            padding: 0 16px 33px;
+            --title: clamp(24px, var(--headline-4), 26px);
+            &[data-scale='small'] { --title: clamp(20px, var(--headline-4), 22px); }
+            &[data-scale='large'] {
+                --title: clamp(30px, var(--headline-2), 34px);
+                padding-inline: 12px;
+            }
+        }
+    }
 `
 
 export default Proyectos
