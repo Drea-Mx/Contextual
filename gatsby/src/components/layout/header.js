@@ -43,7 +43,12 @@ export default function Header({ query }) {
         const root = document.documentElement
         const previous = root.style.overflow
         root.style.overflow = 'hidden'
-        dialog.current.showModal()
+        // React 17 does not forward autoFocus on dialog. Set it before
+        // showModal so WebKit skips the logo during initial focus.
+        const menu = dialog.current
+        menu.setAttribute('autofocus', '')
+        menu.showModal()
+        if (document.activeElement !== menu) menu.focus({ preventScroll: true })
         return () => { root.style.overflow = previous }
     }, [open])
 
