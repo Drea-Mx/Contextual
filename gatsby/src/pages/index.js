@@ -1,4 +1,4 @@
-import React, {useEffect, useState} from 'react'
+import React from 'react'
 import Layout from "../components/layout/layout";
 import Proyectos from '../components/home/Proyectos'
 import { graphql } from "gatsby";
@@ -10,6 +10,29 @@ export const data = graphql`
         filter: {archivo: {ne: true}}
       ) {
         nodes {
+          ...ListingCard
+        }
+    }
+
+  sanitySettingsPage {
+    title
+    descriptionSite
+    siteImage {
+      asset {
+        url
+      }
+    }
+
+  }
+
+
+  }
+
+
+`;
+
+export const card = graphql`
+  fragment ListingCard on SanityArticulosPage {
         _id
         title
         headline
@@ -39,50 +62,14 @@ export const data = graphql`
           current
         }
         thumbnailForma
-        moduleArray {
-          ... on SanityParrafoColumna {
-            campoDeTexto {
-              children {
-                text
-              }
-            }
-          }
-        }
-        seo {
-          description
-        }
-        }
-    }
-
-  sanitySettingsPage {
-    title
-    descriptionSite
-    siteImage {
-      asset {
-        url
-      }
-    }
-    
   }
+`
 
-
-  }
-
-  
-`;
-
-const IndexPage = ({data,location:{state}}) => {
-  const [query, setQuery]=useState(state?.query||'');
-  console.log(query)
-  useEffect(()=>{
-    if(state?.query) setQuery(state.query)
-  },[state?.query])
-  return(
-    <Layout  query={query} resetFilter={()=>setQuery('')}>
-        <Seo title={data.sanitySettingsPage.title} description={data.sanitySettingsPage.descriptionSite} image={data.sanitySettingsPage.siteImage.asset.url} />
-      <Proyectos resetFilter={()=>setQuery('')} query={query} data={data} />
-    </Layout>
-  )
-}
+const IndexPage = ({ data }) => (
+  <Layout>
+    <Seo title={data.sanitySettingsPage.title} description={data.sanitySettingsPage.descriptionSite} image={data.sanitySettingsPage.siteImage.asset.url} />
+    <Proyectos data={data} />
+  </Layout>
+)
 
 export default IndexPage
