@@ -9,6 +9,14 @@ import Modules from '../components/modules/Modules';
 import ProgressBar from "react-progressbar-on-scroll";
 import Seo from "../components/layout/seo"
 
+// Match the visible photo inside the half-width, height-constrained cover.
+function coverSizes(image, navSize) {
+    const ratio = image.width / image.height;
+    const inset = image.height > image.width ? 50 : 51;
+    const desktop = header => `min(50vw, calc((100vh - ${header + inset}px) * ${ratio}))`;
+    return `(max-width: 650px) 100vw, (max-width: 680px) ${desktop(navSize ?? 60)}, ${desktop(60)}`;
+}
+
 function podcastPlayer(module) {
     if (module?._type !== 'audio' || typeof module.codigo !== 'string') return null;
     const player = Parser(module.codigo.trim());
@@ -100,6 +108,11 @@ export default function SinglePostPage({ data: { articulo, sanitySettingsPage, r
                                     style={{ height: "100%", width: "100%" }}
                                     objectFit={articulo.cover === 'conThumbnail' ? 'contain' : undefined}
                                     image={coverImage}
+                                    {...(articulo.cover === 'conThumbnail' && coverImage && {
+                                        loading: 'eager',
+                                        fetchpriority: 'high',
+                                        sizes: coverSizes(coverImage, sanitySettingsPage?.navSize),
+                                    })}
                                     alt={articulo.imagenDeCover ? articulo.imagenDeCover.alt : ''}
                                 />
                         </div>
