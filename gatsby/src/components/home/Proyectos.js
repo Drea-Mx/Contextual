@@ -1,10 +1,13 @@
+import { Link } from 'gatsby'
 import BottomNavigation from '../BottomNavigation'
 import React, { useEffect, useState, useRef } from 'react'
 import styled from 'styled-components'
 import Proyecto from './Proyecto'
 import { XMasonry, XBlock } from "react-xmasonry";
 
-const Proyectos = ({data,query,resetFilter}) => {
+const normalize = text => (text || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+
+const Proyectos = ({data,query}) => {
     const containerRef = useRef(null);
     const [columnWidth, setColumnWidth] = useState(400);
 
@@ -21,32 +24,26 @@ const Proyectos = ({data,query,resetFilter}) => {
       return () => window.removeEventListener("resize", handleResize);
     }, []);
 
-    function FilterArticulos(node){
-        let paragraph = '';
-        node.moduleArray.forEach(obj => {
-            if (obj.campoDeTexto) {
-                obj.campoDeTexto.forEach(obj => {
-                    obj.children.forEach(obj => {
-                        paragraph += obj.text;
-                    })
-                })
-            }
-        })
-        return node.title.toLowerCase().includes(query) || node.headline.toLowerCase().includes(query) || node.seo.description.toLowerCase().includes(query) || paragraph.toLowerCase().includes(query)
-    }
-    const filteredArticulos=data.allSanityArticulosPage.nodes.filter(FilterArticulos);
+    const term = normalize(query)
+    const articles = data.allSanityArticulosPage.nodes
+    const filteredArticulos = !term ? articles : articles.filter(node =>
+        [node.title, node.headline, node.seo?.description].some(value => normalize(value).includes(term)) ||
+        node.moduleArray?.some(module => module?.campoDeTexto?.some(block =>
+            normalize(block?.children?.map(span => span?.text).join('')).includes(term)
+        ))
+    )
 
     return(
         <Container ref={containerRef}>
           <ResultContainer>
-            {query && <div><h2 key={query}>Resultados de "{query}" ({filteredArticulos.length})</h2></div>}
+            {query && <div><h2 key={query}>Resultados de "{query}" ({filteredArticulos.length})</h2><Link to="/">Limpiar búsqueda</Link></div>}
             {(filteredArticulos.length===0)&&<NoSearchResults>No hay resultados</NoSearchResults>}
           </ResultContainer>
           <ProyectosContainer targetBlockWidth={columnWidth} responsive={true}>
             {filteredArticulos.map(( node ) => {
                 return (
-                    <XBlock width={node.destacado ? '2' : '1'}>
-                        <Proyecto node={node} key={node._id} />
+                    <XBlock key={node._id} width={node.destacado ? '2' : '1'}>
+                        <Proyecto node={node} />
                     </XBlock>
                 )
             })}
@@ -65,6 +62,8 @@ const Container = styled.div`
 const ResultContainer = styled.div`
     border-bottom: solid 1px black;
     text-align: center;
+    div { overflow-wrap: anywhere; padding-bottom: 16px; }
+    a { font: var(--meta) var(--mono); text-transform: uppercase; }
     h2 { border-top: solid 1px black; padding: 16px; font-size: 1rem; }
 `
 const ProyectosContainer = styled(XMasonry)`

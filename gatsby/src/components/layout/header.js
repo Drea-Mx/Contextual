@@ -1,457 +1,238 @@
-import React, {useState} from 'react'
+import React, { useEffect, useRef, useState } from 'react'
 import styled from 'styled-components'
-import { useStaticQuery, graphql, Link } from "gatsby";
-import { GatsbyImage, getImage } from "gatsby-plugin-image"
-import Search from "./Search";
-// import Search from './SearchContainer';
+import { useStaticQuery, graphql, Link } from 'gatsby'
+import { selections, destination } from '../../bottomNavigation'
+import Search from './Search'
 
-
-const Header = ({query, resetFilter}) => {
-
-
-
-const data = useStaticQuery(graphql`
-    query {
-        sanitySettingsPage {
-            donaLink
-            logoSize
-            navSize
-            title
-            logoBlanco {
-                alt
-                asset {
-                    gatsbyImageData(
-                        layout: FULL_WIDTH
-                        outputPixelDensities: 1.5
-                        placeholder: BLURRED
-                    )
+export default function Header({ query }) {
+    const data = useStaticQuery(graphql`
+        query EditorialMenu {
+            sanitySettingsPage {
+                bottomNavigation
+                donaLink
+                logoSize
+                navSize
+                logoNegro {
+                    alt
+                    asset {
+                        url
+                        metadata { dimensions { width height } }
+                    }
                 }
+                otrosLinks { _key texto url }
             }
-            logoNegro {
-                alt
-                asset {
-                    gatsbyImageData(
-                        layout: FULL_WIDTH
-                        outputPixelDensities: 1.5
-                        placeholder: BLURRED
-                    )
-                }
+            allSanityCategoriasPage(sort: {fields: order, order: ASC}) {
+                nodes { title slug { current } }
             }
-        otrosLinks {
-            _key
-            texto
-            url
-            }
+            allSanityTagsPage { nodes { title slug { current } } }
+            allSanityArticulosPage { distinct(field: tags___slug___current) }
         }
-        #Categories
-        allSanityCategoriasPage(sort: {fields: order, order: ASC}) {
-            nodes {
-            _key
-            title
-            slug {
-                current
-            }
-            }
-        }
-        #Tags
-        allSanityTagsPage(sort: {fields: order, order: ASC}) {
-            nodes {
-                title
-                _id
-                slug {
-                    current
-                }
-            }
-        }
+    `)
+    const settings = data.sanitySettingsPage
+    const used = new Set(data.allSanityArticulosPage.distinct)
+    const tags = data.allSanityTagsPage.nodes.filter(tag => used.has(tag.slug.current))
+        .sort((a, b) => a.title.localeCompare(b.title, 'es'))
+    const items = selections(settings)
+    const dialog = useRef(null)
+    const trigger = useRef(null)
+    const [open, setOpen] = useState(false)
+    const [expanded, setExpanded] = useState(false)
+
+    useEffect(() => {
+        if (!open) return
+        const root = document.documentElement
+        const previous = root.style.overflow
+        root.style.overflow = 'hidden'
+        dialog.current.showModal()
+        return () => { root.style.overflow = previous }
+    }, [open])
+
+    function close() {
+        dialog.current.close()
+        setOpen(false)
+        setExpanded(false)
+        trigger.current.focus({ preventScroll: true })
     }
-`);
 
-const logoNegroGetDataImage = getImage(data.sanitySettingsPage.logoNegro.asset)
-const logoNegroGetDataImageAlt = data.sanitySettingsPage.logoNegro.alt
-
-const [menu, setMenu] = useState(false);
-
-
-
-
-
+    const { url, metadata } = settings.logoNegro.asset
+    const logo = (
+        <Link className="logo" to="/" aria-label="Contextual · Inicio">
+            <img src={url} width={metadata.dimensions.width} height={metadata.dimensions.height} alt={settings.logoNegro.alt || 'Contextual'} />
+        </Link>
+    )
+    return (
+        <HeaderContainer $height={settings.navSize} $width={settings.logoSize}>
+            {logo}
+            <button className="toggle" ref={trigger} aria-label="Abrir menú" aria-haspopup="dialog"
+                aria-expanded={open} onClick={() => setOpen(true)}>
+                <svg width="30" height="20" aria-hidden="true"><path d="M0 1H30 M0 8H30 M0 15H30" /></svg>
+            </button>
+            <dialog ref={dialog} aria-label="Menú de navegación"
+                onCancel={event => { event.preventDefault(); close() }}
+                onClick={event => {
+                    if (event.target === dialog.current || event.target.closest('a')) close()
+                }}>
+                {open && <div className="panel">
+                    <div className="masthead">
+                        {logo}
+                        <button className="toggle" aria-label="Cerrar menú" onClick={close}>
+                            <svg width="24" height="24" aria-hidden="true"><path d="M1 1L23 23 M23 1L1 23" /></svg>
+                        </button>
+                    </div>
+                    <Search query={query} closeHeader={close} />
+                    <nav aria-label="Índice editorial">
+                        <div>
+                            {!!items.length && <section className="explore">
+                                <h2 className="meta">Explorar</h2>
+                                {items.map(item => <Link key={item.route} to={destination(item.route)}>{item.title}</Link>)}
+                            </section>}
+                            <section className="formats">
+                                <h2 className="meta">Formatos</h2>
+                                {data.allSanityCategoriasPage.nodes.map(({ slug, title }) =>
+                                    <Link key={slug.current} to={'/categorias/' + slug.current}>{title}</Link>)}
+                            </section>
+                        </div>
+                        <section className="tags">
+                            <h2 className="meta">
+                                <span>Índice de etiquetas</span>
+                                <button aria-expanded={expanded} aria-controls="tag-index" onClick={() => setExpanded(!expanded)}>
+                                    Índice de etiquetas
+                                    <svg width="16" height="10" aria-hidden="true"><path d="M1 1L8 8L15 1" /></svg>
+                                </button>
+                            </h2>
+                            <div id="tag-index" className={expanded ? "expanded" : ""}>
+                                {tags.map(({ slug, title }) =>
+                                    <Link key={slug.current} to={'/etiquetas/' + slug.current}>{title}</Link>)}
+                            </div>
+                        </section>
+                        <section className="about">
+                            <h2 className="meta">Contextual</h2>
+                            <Link to="/archivo">Archivo</Link>
+                            <Link to="/manifesto">Manifiesto</Link>
+                            {settings.otrosLinks?.map(link =>
+                                <a key={link._key} href={link.url} rel="noreferrer" target="_blank">{link.texto}</a>)}
+                            {settings.donaLink && <a href={settings.donaLink} rel="noreferrer" target="_blank">Donaciones</a>}
+                        </section>
+                    </nav>
+                </div>}
+            </dialog>
+        </HeaderContainer>
+    )
+}
 
 const HeaderContainer = styled.header`
     position: fixed;
     z-index: 3;
     width: 100%;
-    height: 60px;
     background: white;
-    @media (max-width: 680px) {
-        height: ${data.sanitySettingsPage.navSize}px;
+    &, .masthead {
+        height: 60px;
+        @media (max-width: 680px) { height: ${p => p.$height}px; }
     }
     .logo {
-        width: 150px;
+        display: block;
         position: relative;
-        left: 50%;
-        transform: translateX(-50%);
+        width: 150px;
+        img { display: block; width: 100%; height: auto; }
+        margin: auto;
         top: 15px;
-        @media (max-width: 680px) {
-            width: ${data.sanitySettingsPage.logoSize}px;
-        }
+        @media (max-width: 680px) { width: ${p => p.$width}px; }
     }
-    .ham {
+    button {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 44px;
+        min-width: 44px;
+        color: inherit;
+    }
+    .toggle {
         position: absolute;
-        top: 20px;
-        right: 20px;
-        width: 30px;
-        height: 20px;
-        .line {
-            height: 2px;
-            width: 100%;
-            background-color: var(--black);
-            margin-bottom: 5px;
-            transition: all 250ms ease-in-out;
-            position: absolute;
-            opacity: 1;
-            &:first-child {
-                top: 0;
-            }
-            &:nth-child(2) {
-                top: 6.5px;
-            }
-            &:last-child {
-                bottom: 0;
-            }
-        }
+        top: 8px;
+        right: 13px;
+        svg { fill: none; stroke: currentColor; stroke-width: 2; }
     }
-    .ham.open {
-        .line{
-            background-color: var(--gray);
-            transition: background-color 300ms ease-in;
-            
-            &:first-child {
-                top: 6.5px;
-                transform: rotate(45deg);
-            }
-            &:last-child {
-                bottom: 6.5px;
-                transform: rotate(-45deg);
-            }
-            &:nth-child(2) {
-                opacity: 0;
-            }
-        }
-    }
-
-    .over {
-        display: ${menu ? 'block' : 'none'};
+    :focus-visible { outline: 2px solid #231F20; outline-offset: 2px; }
+    dialog {
         position: fixed;
-        top: 0;
-        right: 0;
-        bottom: 0;
-        left: 0;
-        background-color: black;
-        opacity: 0.25;
-        z-index: 0;
-    }
-
-    .nav {
+        inset: 0 0 auto;
+        margin: 0;
+        padding: 0;
+        border: none;
+        max-width: none;
         width: 100%;
-        background-color: var(--white);
-        position: absolute;
-        top: 0;
-        display: ${menu ? 'block' : 'none'};
-        padding-bottom: 50px;
-        height: auto;
-        @media (max-width: 680px) {
-            overflow-y: scroll;
+        max-height: 100vh;
+        max-height: 100dvh;
+        overflow: auto;
+        overscroll-behavior: contain;
+        background: #F7F7F7;
+        color: #231F20;
+        &::backdrop { background: rgba(0,0,0,.25); }
+        .panel { padding: 0 clamp(20px, 3.5vw, 72px) 48px; }
+        a {
+            color: inherit;
+            text-decoration: none;
+            overflow-wrap: anywhere;
         }
-        .top {
-            border-bottom: solid 1px var(--gray);
-            padding-bottom: 70px;
-            @media (max-width: 680px) {
-                padding-bottom: 40px;
-            }
-            .donate {
-                a {
-                    padding: 10px 15px;
-                    background-color: var(--gray);
-                    display: block;
-                    position: absolute;
-                    top: 20px;
-                    left: 20px;
-                    border: solid 1px var(--darkgray);
-                    border-radius: 3px;
-                    font-size: var(--paragraph);
-                    -webkit-letter-spacing: .025rem;
-                    -moz-letter-spacing: .025rem;
-                    -ms-letter-spacing: .025rem;
-                    letter-spacing: .025rem;
-                    line-height: 132%;
-                }
-                @media (max-width: 680px) {
-                    display: none;
-                }
-            }
-            .x {
-                position: absolute;
-                top: 20px;
-                right: 20px;
-                width: 30px;
-                height: 20px;
-                &:hover {
-                    .line {
-                        background-color: black !important;
-                    }
-                }
-                .line {
-                    width: 100%;
-                    height: 2px;
-                    background-color: var(--darkgray);
-                    position: absolute;
-                    transition: background-color 300ms ease-in;
-                    &:first-child {
-                        top: 9px;
-                        transform: rotate(45deg);
-                    }
-                    &:last-child {
-                        bottom: 9px;
-                        transform: rotate(-45deg);
-                    }
-                    &:nth-child(2) {
-                        opacity: 0;
-                    }
-                }
-            }
+        @media (hover: hover) {
+            a:hover, button:hover { color: #FA4717; }
         }
-        .bot {
-            width: 100%;
-            display: flex;
-            @media (max-width: 680px) {
-                flex-direction: column;
-            }
-            .iz {
-            margin-top: 20px;
-            padding-left: 20px;
-            padding-right: 20px;
-            width: 50%;
-            @media (max-width: 680px) {
-                width: 100%
-            }
-            h3 {
-                text-transform: uppercase;
-                font-family: var(--mono);
-            }
-            .categorias {
-                display: block;
-                padding-top: 20px;
-                .icon {
-                    margin-right: 10px;
-                    margin-bottom: 10px;
-                    display: inline-block;
-                    a {
-                        background-color: var(--gray);
-                        padding: 8px 10px;
-                        border-radius: 3px;
-                        display: flex;
-                        flex-direction: row;
-                        border: solid 1px transparent;
-                        &:hover {
-                            border: solid 1px var(--orange);
-                        }
-                        .imagen {
-                            display: block;
-                            margin-right: 5px;
-                            img {
-                                height: 16px;
-                            }
-                        }
-                        p {
-                            color: var(--orange)
-                            font-size: var(--paragraph);
-                            -webkit-letter-spacing: .025rem;
-                            -moz-letter-spacing: .025rem;
-                            -ms-letter-spacing: .025rem;
-                            letter-spacing: .025rem;
-                            line-height: 132%;
-                        }
-                    }
-                }
-            }
-            .otros {
-                padding-top: 25px;
-                ul {
-                    padding-top: 15px;
-                    display: flex;
-                    @media (max-width: 680px) {
-                        display: block;
-                        margin-bottom: 20px;
-                    }
-                    li {
-                        margin-right: 20px;
-                        a {
-                        font-size: var(--paragraph);
-                        -webkit-letter-spacing: .025rem;
-                        -moz-letter-spacing: .025rem;
-                        -ms-letter-spacing: .025rem;
-                        letter-spacing: .025rem;
-                        line-height: 132%;
-                            &:hover {
-                                color: var(--orange);
-                            }
-                        }
-                        @media (max-width: 680px) {
-                            margin-bottom: 10px;
-                        }
-                    }
-                }
-            }
-        }
-        .de {
-            margin-top: 20px;
-            padding-left: 20px;
-            padding-right: 20px;
-            width: 50%;
-            @media (max-width: 680px) {
-                width: 100%
-            }
-            h3 {
-                text-transform: uppercase;
-                font-family: var(--mono);
-            }
-            .tags {
-                display: block;
-                padding-top: 20px;
-                .icon {
-                    margin-right: 10px;
-                    display: inline-block;
-                    margin-bottom: 10px;
-                    a {
-                        background-color: var(--gray);
-                        padding: 8px 10px;
-                        border-radius: 3px;
-                        display: flex;
-                        flex-direction: row;
-                        border: solid 1px transparent;
-                        &:hover {
-                            border: solid 1px var(--orange);
-                        }
-                        p {
-                            color: var(--orange)
-                        }
-                    }
-                }
-            }
-        }
-        }
-        
+        a:active, button:active { color: #FA4717; }
     }
-
+    nav {
+        display: grid;
+        grid-template-columns: 1fr 3fr 0.85fr;
+        gap: 5vw;
+        padding-top: 32px;
+        font: 400 18px/1.2 var(--regular);
+        h2 { margin: 0 0 18px; font-weight: 400; }
+        a { display: block; width: fit-content; max-width: 100%; padding: 5px 0; }
+    }
+    .explore { font-size: clamp(28px, 2.4vw, 32px); margin-bottom: 32px; }
+    .formats { font-size: 19px; }
+    .tags {
+        font-size: 17px;
+        button { display: none; }
+        #tag-index { columns: 3; column-gap: 2vw; }
+        a { break-inside: avoid; }
+    }
+    @media (max-width: 1050px) {
+        nav { grid-template-columns: 1fr 2fr 0.9fr; gap: 3vw; }
+        .tags #tag-index { columns: 2; }
+    }
+    @media (max-width: 760px) {
+        dialog .panel { padding-bottom: calc(24px + env(safe-area-inset-bottom)); }
+        nav {
+            display: block;
+            padding-top: 24px;
+            h2 { margin-bottom: 8px; }
+            a { display: flex; align-items: center; min-height: 44px; }
+        }
+        .explore { font-size: 30px; margin-bottom: 24px; }
+        .formats, .about {
+            display: grid;
+            grid-template-columns: repeat(2,minmax(0,1fr));
+            column-gap: 16px;
+            h2 { grid-column: 1 / -1; }
+        }
+        .tags {
+            border-block: 1px solid #D1D1D1;
+            margin: 18px 0 24px;
+            h2 { margin: 0; }
+            span { display: none; }
+            button {
+                display: flex;
+                justify-content: space-between;
+                width: 100%;
+                min-height: 52px;
+                font: inherit;
+                letter-spacing: inherit;
+                text-transform: inherit;
+                svg { stroke: currentColor; fill: none; stroke-width: 1.5; }
+                &[aria-expanded=true] svg { transform: rotate(180deg); }
+            }
+            #tag-index:not(.expanded) { display: none; }
+            #tag-index { column-gap: 16px; padding-bottom: 16px; }
+        }
+    }
 `
-
-    return(
-        <HeaderContainer>
-            <div className='logo'>
-                <Link to='/' onClick={resetFilter}>
-                    <GatsbyImage
-                        style={{ height: "100%", width: "100%" }}
-                        image={logoNegroGetDataImage}
-                        alt={logoNegroGetDataImageAlt}
-                    />
-                </Link>
-            </div>
-            <button className={menu ? 'ham open' : 'ham'} onClick={() => setMenu(!menu)}>
-                <div className='line'></div>
-                <div className='line'></div>
-                <div className='line'></div>
-            </button>
-            <button className='over'  onClick={() => setMenu(!menu)}>
-
-            </button>
-            <div className='nav'>
-                <div className='top'>
-                    <div className='donate'>
-                        <a rel="noreferrer" target='_blank' href={data.sanitySettingsPage.donaLink}>¡Dona a Contextual!</a>
-                    </div>
-                    <div className='logo'>
-                        <Link to='/'>
-                            <GatsbyImage
-                                style={{ height: "100%", width: "100%" }}
-                                image={logoNegroGetDataImage}
-                                alt={logoNegroGetDataImageAlt}
-                            />
-                        </Link>
-                    </div>
-                    <button className='x' onClick={() => setMenu(!menu)}>
-                        <div className='line'></div>
-                        <div className='line'></div>
-                        <div className='line'></div>
-                    </button>
-                </div>
-                {/* <Search /> */}
-                <Search closeHeader={()=>setMenu(false)} query={query} />
-
-                <div className='bot'>
-                    <nav className='iz'>
-                        <h3 className='meta'>Formato</h3>
-                        <ul className='categorias'>
-                        {data.allSanityCategoriasPage.nodes.map(( node ) => {
-
-                            return (
-                                <li key={node._key} className='icon'>
-                                    <Link to={`/categorias/${node.slug.current}`}>
-                                        <div className='texto'>
-                                            <p>{node.title}</p>
-                                        </div>
-                                    </Link>
-                                </li>
-                            )
-                        })}
-                        <li className='icon'>
-                            <Link to={`/`}>
-                            <div className='texto'>
-                                <p>Ver Todo</p>
-                            </div>
-                            </Link>
-                        </li>
-                        </ul>
-                        <div className='otros'>
-                            <h3 className='meta'>Otros Links</h3>
-                            <ul>
-                                <li>
-                                    <Link to='/archivo'>Archivo</Link>
-                                </li>
-                                <li>
-                                    <Link to='/manifesto'>Manifesto</Link>
-                                </li>
-                                {data.sanitySettingsPage.otrosLinks.map(( link ) => {
-
-                                return (
-                                    <li key={link._key}>
-                                        <a href={link.url} rel="noreferrer" target='_blank'>{link.texto}</a>
-                                    </li>
-                                )
-                                })}
-
-                            </ul>
-                        </div>
-                    </nav>
-                    <nav className='de'>
-                        <h3 className='meta'>Categorías</h3>
-                        <ul className='tags'>
-                            {data.allSanityTagsPage.nodes.map(( node ) => {
-                                return (
-                                    <li key={node._id} className='icon'>
-                                        <Link to={`/etiquetas/${node.slug.current}`}>
-                                            <div className='texto'>
-                                                <p>{node.title}</p>
-                                            </div>
-                                        </Link>
-                                    </li>
-                                )
-                            })}
-                        </ul>
-                    </nav>
-                </div>
-            </div>
-        </HeaderContainer>
-    )
-}
-
-export default Header
