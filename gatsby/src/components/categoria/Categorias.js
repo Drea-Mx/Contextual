@@ -1,9 +1,8 @@
 import EditorialHeading from '../EditorialHeading'
 import BottomNavigation from '../BottomNavigation'
-import React from 'react'
+import React, { useEffect, useState, useRef } from 'react'
 import styled from 'styled-components'
-import { XBlock } from 'react-xmasonry'
-import ListingMasonry from '../ListingMasonry'
+import { XMasonry, XBlock } from "react-xmasonry";
 
 import ProyectoCat from './ProyectoCat';
 
@@ -16,10 +15,24 @@ const Categorias = ( {data: { categoria, proyectos } }) => {
         }
     }
     const tags = Array.from(bySlug.values()).sort((a, b) => a.title.localeCompare(b.title, 'es'))
+    const containerRef = useRef(null);
+    const [columnWidth, setColumnWidth] = useState(400);
+
+    useEffect(() => {
+      function handleResize() {
+        if (!containerRef.current) return;
+        const w = containerRef.current.offsetWidth;
+        setColumnWidth(Math.floor(w / 4));
+      }
+      handleResize();
+      window.addEventListener("resize", handleResize);
+      return () => window.removeEventListener("resize", handleResize);
+    }, []);
+
     return(
-        <CategoriasContainer>
-            <ProyectosContainer>
-                <XBlock width={2}>
+        <CategoriasContainer ref={containerRef}>
+            <ProyectosContainer targetBlockWidth={columnWidth} responsive={false}>
+                <XBlock width={columnWidth <= 170 ? 4 : 2}>
                     <EditorialHeading label="Formato" title={categoria.title} tags={tags} />
                 </XBlock>
                 {proyectos.nodes.map(( proyecto ) => (
@@ -33,7 +46,7 @@ const Categorias = ( {data: { categoria, proyectos } }) => {
     )
 }
 
-const ProyectosContainer = styled(ListingMasonry)`
+const ProyectosContainer = styled(XMasonry)`
     width: 100%;
 `
 

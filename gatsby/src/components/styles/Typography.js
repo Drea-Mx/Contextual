@@ -158,6 +158,14 @@ html {
         }
     }
 
+    /* XMasonry emits fixed 400/800px widths in server HTML. Only size
+       the static mobile blocks, leaving measured cards to XMasonry. */
+    @media (max-width: 639px) {
+        .xmasonry > .xblock-static {
+            width: 100% !important;
+        }
+    }
+
     .red a {
         letter-spacing: 0.025rem;
     }
