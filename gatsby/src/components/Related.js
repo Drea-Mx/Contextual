@@ -57,7 +57,9 @@ export default function Related({ posts, ids }) {
                     return (
                         <li key={post._id}>
                             <Link to={`/contenido/${post.slug.current}/`}>
-                                {image && <GatsbyImage image={image} objectFit="contain" alt={post.imagenDeCover.alt || ''} />}
+                                {image && <GatsbyImage image={image} objectFit="contain"
+                                    sizes="auto, (max-width: 650px) 85vw, (max-width: 1024px) 44vw, 31vw"
+                                    loading="lazy" alt={post.imagenDeCover.alt || ''} />}
                                 <p className="meta">{post.categoria?.title}</p>
                                 <h3>{post.title}{topic && ` — ${topic}`}</h3>
                             </Link>

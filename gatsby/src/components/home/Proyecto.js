@@ -1,6 +1,6 @@
 import React from 'react'
 import styled from 'styled-components'
-import { GatsbyImage, getImage } from "gatsby-plugin-image"
+import CardImage from '../CardImage'
 import { Link } from 'gatsby'
 import ArticleCardMetadata from '../ArticleCardMetadata'
 
@@ -11,11 +11,7 @@ const Proyecto = ({node}) => {
             <Link to={`/contenido/${node.slug.current}`}>
                 <div className='image'>
                     {node.imagenDeCover && 
-                        <GatsbyImage
-                            style={{ height: "100%", width: "100%" }}
-                            image={getImage(node.imagenDeCover.asset)}
-                            alt={node.imagenDeCover.alt}
-                        />
+                        <CardImage node={node} />
                     }
                 </div>
                 <div className='texto'>
