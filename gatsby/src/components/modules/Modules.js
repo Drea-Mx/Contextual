@@ -2,6 +2,7 @@ import React from "react";
 import styled from "styled-components";
 import Audio from "./Audio";
 import Blockquote from "./Blockquote";
+import EditorialList from "./EditorialList";
 import Headline from "./Headline";
 import ImagenesDosColumnas from "./ImagenesDosColumnas";
 import ImagenFullscreen from "./ImagenFullscreen";
@@ -12,6 +13,7 @@ import TextoImagen from "./TextoImagen";
 import Video from "./Video";
 
 const modulesArr = [
+  { name: "editorialList", comp: EditorialList },
   { name: "audio", comp: Audio },
   { name: "blockquote", comp: Blockquote },
   { name: "largeQuote", comp: largeQuote },
@@ -91,6 +93,7 @@ const ModulesWrapper = styled.div`
   > [data-rhythm|="text"] + [data-rhythm="video"],
   > [data-rhythm="video"] + [data-rhythm|="text"] { padding-top: var(--text-video); }
   > [data-rhythm="image"] + [data-rhythm="image"] { padding-top: var(--image-gap); }
+  > [data-rhythm|="text"] + [data-rhythm="editorialList"],
   > [data-rhythm="heading"] { padding-top: var(--before-heading); }
   > [data-rhythm="heading"] + [data-rhythm] { padding-top: var(--after-heading); }
   > [data-rhythm="largeQuote"],

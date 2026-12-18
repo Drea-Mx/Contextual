@@ -28,6 +28,7 @@ import imagenesDosColumnas from './arrays/modules/imagenesDosColumnas'
 import textoImagen from './arrays/modules/textoImagen'
 import audio from './arrays/modules/audio'
 
+import editorialList, {editorialEntry} from './arrays/modules/editorialList'
 import moduleArray from './arrays/moduleArray'
 
 
@@ -73,6 +74,8 @@ export default [
     textoImagen,
     audio,
 
+    editorialEntry,
+    editorialList,
     moduleArray,
 
     categoriasArray,
