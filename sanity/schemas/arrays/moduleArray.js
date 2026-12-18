@@ -14,5 +14,6 @@ export default {
         {type: 'imagenesDosColumnas'},
         {type: 'textoImagen'},
         {type: 'audio'},
+        {type: 'editorialList'},
     ]
 }

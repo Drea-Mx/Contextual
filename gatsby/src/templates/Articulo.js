@@ -74,7 +74,10 @@ export default function SinglePostPage({ data: { articulo, sanitySettingsPage, r
 
 
     const podcast = articulo.cover === 'podcast';
-    const modules = articulo.moduleArray ?? [];
+    const modules = [...(articulo.moduleArray ?? [])];
+    for (const { position, module } of articulo.editorialLists ?? []) {
+        modules.splice(position, 0, module);
+    }
     const player = podcast && podcastPlayer(modules[0]);
     const coverImage = getImage(articulo.imagenDeCover?.asset);
     const portraitCover = articulo.cover === 'conThumbnail' && coverImage?.height > coverImage?.width;
@@ -766,6 +769,7 @@ export const query = graphql`
                 current
                 }
             }
+            editorialLists
             moduleArray {
                 ... on SanityAudio {
                     _key

@@ -228,3 +228,30 @@ exports.createSchemaCustomization = ({ actions }) => {
     }
   `);
 };
+
+// Keep new lists out of Sanity's legacy GraphQL union until the remote schema
+// includes them. Only article pages request their Portable Text and positions.
+exports.createResolvers = ({ createResolvers }) => {
+  createResolvers({
+    SanityArticulosPage: {
+      moduleArray: {
+        resolve(source, args, context, info) {
+          const modules = source.moduleArray || []
+          if (!modules.some(m => m?._type === 'editorialList')) {
+            return info.originalResolver(source, args, context, info)
+          }
+          const moduleArray = modules.filter(m => m?._type !== 'editorialList')
+          return info.originalResolver({ ...source, moduleArray }, args, context, info)
+        },
+      },
+      editorialLists: {
+        type: 'JSON',
+        resolve(source) {
+          const modules = source._rawDataModuleArray || source.moduleArray || []
+          return modules.flatMap((module, position) =>
+            module?._type === 'editorialList' ? [{ position, module }] : [])
+        },
+      },
+    },
+  })
+}
