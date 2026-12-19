@@ -1,3 +1,4 @@
+import Search from '../components/layout/Search'
 import BottomNavigation from '../components/BottomNavigation'
 import React from 'react'
 import Layout from "../components/layout/layout";
@@ -27,6 +28,8 @@ export const data = graphql`
     }
   }
 
+  allSanityTagsPage { nodes { title slug { current } } }
+  used: allSanityArticulosPage { distinct(field: tags___slug___current) }
   sanitySettingsPage {
     title
     descriptionSite
@@ -45,12 +48,22 @@ export const data = graphql`
 `;
 
 const ArchivoPage = ({data}) => {
+  const used = new Set(data.used.distinct)
+  const tags = data.allSanityTagsPage.nodes.filter(tag => used.has(tag.slug.current))
+    .sort((a,b) => a.title.localeCompare(b.title, 'es'))
   return(
     <Layout>
         <Seo title={data.sanitySettingsPage.title} description={data.sanitySettingsPage.descriptionSite} image={data.sanitySettingsPage.siteImage.asset.url} />
         <Container>
           <div className='hero'>
             <h1 className='headline-1'>Archivo</h1>
+            <Search />
+            <details>
+              <summary className="meta">Índice de etiquetas</summary>
+              <nav aria-label="Índice de etiquetas">
+                {tags.map(({slug,title}) => <Link key={slug.current} to={'/etiquetas/'+slug.current}>{title}</Link>)}
+              </nav>
+            </details>
           </div>
           <ArchivoContainr>
             {data.allSanityArticulosPage.nodes.map(( node ) => {
@@ -106,6 +119,16 @@ const Container = styled.div`
     position: relative;
     .hero {
       background-color: var(--gray);
+      form, details { margin-inline: 1.33rem; }
+      summary { cursor: pointer; padding-block: 22px; }
+      summary:focus-visible, a:focus-visible { outline: 2px solid currentColor; }
+      nav { columns: 220px; column-gap: 32px; padding-bottom: 32px; }
+      nav a {
+        display: block; width: fit-content; max-width: 100%; overflow-wrap: anywhere;
+        break-inside: avoid; padding-block: 6px;
+        &:hover { color: #FA4717; }
+        @media (max-width: 680px) { padding-block: 12px; }
+      }
       h1 {
         padding-top: 150px;
         padding-left: 1.33rem;

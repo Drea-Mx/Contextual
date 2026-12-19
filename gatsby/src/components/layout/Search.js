@@ -14,7 +14,7 @@ export default function Search({ query, closeHeader }) {
     function submit(event) {
         event.preventDefault()
         const term = value.trim()
-        closeHeader()
+        closeHeader?.()
         navigate(term ? '/buscar/?q=' + encodeURIComponent(term) : '/')
     }
 
@@ -78,6 +78,8 @@ const Form = styled.form`
     }
     button {
         flex: 0 0 44px;
+        height: 44px;
+        color: inherit;
         padding: 0;
         &:focus-visible { outline: 2px solid currentColor; outline-offset: -4px; }
     }
