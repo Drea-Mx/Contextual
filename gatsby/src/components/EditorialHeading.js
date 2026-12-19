@@ -58,6 +58,7 @@ const Surface = styled.div`
     ${navigationSurface}
     padding: 32px 1.33rem;
     margin: 0 24px 24px 0;
+    @media (max-width: 639px) { padding-inline: var(--edge); }
     h1 {
         font: 400 clamp(34px, 4vw, 64px)/1.06 var(--regular);
         margin: 20px 0 0;

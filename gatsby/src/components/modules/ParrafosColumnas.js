@@ -16,7 +16,7 @@ const ParrafosColumnas = ({data}) => {
 }
 
 const ParrafosContainer = styled.section`
-padding-inline: 20px;
+padding-inline: var(--edge);
 .columns {
     column-count: 2;
     column-gap: 20px;

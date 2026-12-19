@@ -119,7 +119,7 @@ const Container = styled.div`
     position: relative;
     .hero {
       background-color: var(--gray);
-      form, details { margin-inline: 1.33rem; }
+      form, details { margin-inline: var(--edge); }
       summary { cursor: pointer; padding-block: 22px; }
       summary:focus-visible, a:focus-visible { outline: 2px solid currentColor; }
       nav { columns: 220px; column-gap: 32px; padding-bottom: 32px; }
@@ -131,7 +131,7 @@ const Container = styled.div`
       }
       h1 {
         padding-top: 150px;
-        padding-left: 1.33rem;
+        padding-inline: var(--edge);
         padding-bottom: 1.33rem;
         @media (max-width: 680px) {
           padding-top: 80px;
@@ -150,6 +150,9 @@ const ArchivoContainr = styled.section`
   }
   .pro {
     padding: 1.33rem;
+    &:nth-child(odd) { padding-left: var(--edge); }
+    &:nth-child(even) { padding-right: var(--edge); }
+    @media (max-width: 680px) { padding-inline: var(--edge); }
     border-bottom: solid 1px var(--black);
     &:nth-child(2n -1) {
       border-right: solid 1px var(--black);

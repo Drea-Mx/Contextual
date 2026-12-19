@@ -44,18 +44,18 @@ const Base = styled.footer`
     align-items: center;
     background: #231F20;
     color: white;
-    padding: clamp(88px, 7.5vw, 120px) 4.3vw clamp(112px, 10vw, 160px);
+    padding: clamp(88px, 7.5vw, 120px) var(--edge) clamp(112px, 10vw, 160px);
     .identity {
         font: 400 clamp(18px, 1.55vw, 20px)/1.3 var(--regular);
         overflow-wrap: anywhere;
 
-        p { font: inherit; margin: 30px 4% 0; letter-spacing: normal; }
+        p { font: inherit; margin: 30px 0 0; letter-spacing: normal; }
         p + p { margin-top: 56px; }
         p:last-child { margin-top: 28px; }
     }
     @media(max-width: 840px) {
         grid-template-columns: 100%;
-        padding: 64px 32px calc(88px + env(safe-area-inset-bottom));
+        padding: 64px var(--edge) calc(88px + env(safe-area-inset-bottom));
         gap: 64px;
         .identity {
             max-width: 480px;

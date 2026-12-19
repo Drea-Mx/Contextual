@@ -72,16 +72,15 @@ export default function Related({ posts, ids }) {
 }
 
 const Section = styled.section`
-    --inset: 1.33rem;
     --gap: 20px;
-    background-color: #FEE3DC;
+    background-color: var(--gray);
     border-top: 1px solid var(--black);
     padding-bottom: 4rem;
     scroll-margin-top: 60px;
     .heading {
         display: flex;
         align-items: center;
-        margin: .66rem var(--inset);
+        margin: .66rem var(--edge);
     }
     h2 { margin-right: auto; }
     button {
@@ -93,17 +92,18 @@ const Section = styled.section`
         height: 44px;
         cursor: pointer;
     }
+    button:last-child { margin-right: -8px; }
     button:disabled { visibility: hidden; }
     ul {
         display: flex;
         align-items: flex-start;
         gap: var(--gap);
-        padding: 0 var(--inset);
+        padding: 0 var(--edge);
         margin: 0;
         list-style: none;
         overflow-x: auto;
         scroll-snap-type: x mandatory;
-        scroll-padding-inline: var(--inset);
+        scroll-padding-inline: var(--edge);
         @media (prefers-reduced-motion: no-preference) { scroll-behavior: smooth; }
     }
     li {

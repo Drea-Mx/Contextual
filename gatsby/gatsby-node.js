@@ -187,6 +187,9 @@ exports.onPostBuild = ({ reporter }) => {
 // gatsby-source-sanity retains these scalar values on the sourced article nodes.
 exports.createSchemaCustomization = ({ actions }) => {
   actions.createTypes(`
+    type SanityAutoresPage implements Node {
+      editorialBio: JSON
+    }
     type SanitySettingsPage implements Node {
       bottomNavigation: JSON
     }
@@ -233,6 +236,12 @@ exports.createSchemaCustomization = ({ actions }) => {
 // includes them. Only article pages request their Portable Text and positions.
 exports.createResolvers = ({ createResolvers }) => {
   createResolvers({
+    SanityAutoresPage: {
+      editorialBio: {
+        type: 'JSON',
+        resolve: source => source._rawDataBiografia || source.biografia || null,
+      },
+    },
     SanityArticulosPage: {
       moduleArray: {
         resolve(source, args, context, info) {

@@ -21,10 +21,7 @@ const ParrafoColumnaContainer = styled.section`
     column-gap: 20px;
     max-width: 650px;
     margin: 0 auto;
-    @media (max-width: 650px) {
-        width: 100%;
-        padding: 0 20px;
-    }
+    width: calc(100% - 2 * var(--edge));
     strong, a { font-weight: normal; }
     strong {
         color: var(--orange);

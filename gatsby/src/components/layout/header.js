@@ -62,12 +62,12 @@ export default function Header() {
 const Toggle = styled.button`
     position: absolute;
     top: calc(var(--masthead) / 2 - 22px);
-    right: calc(var(--edge) - 6px);
+    right: calc(var(--edge) - 10px);
     width: 44px;
     height: 44px;
     font: 400 22px/1 var(--regular);
     color: inherit;
-    @media(max-width: 840px) { right: 7px; font-size: 21px; }
+    @media(max-width: 840px) { font-size: 21px; }
 `
 
 const Bar = styled.header`
@@ -107,11 +107,11 @@ const Panel = styled.dialog`
     border: 0;
     background: #231F20;
     color: white;
-    padding: max(var(--masthead), 11.8vh) 4.3vw 64px;
+    padding: max(var(--masthead), 11.8vh) var(--edge) 64px;
     overflow-y: auto;
     overscroll-behavior: contain;
     &::backdrop { background: #231F20; }
     @media (max-width: 840px) {
-        padding: clamp(84px, 14vh, 112px) 32px calc(44px + env(safe-area-inset-bottom));
+        padding: clamp(84px, 14vh, 112px) var(--edge) calc(44px + env(safe-area-inset-bottom));
     }
 `
