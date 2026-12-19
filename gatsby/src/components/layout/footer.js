@@ -1,231 +1,67 @@
 import React from 'react'
 import styled from 'styled-components'
-import { useStaticQuery, graphql } from "gatsby";
-import BlockContent from '@sanity/block-content-to-react';
-import Newsletter from './newsletter';
+import Identity from './Identity'
+import Navigation, { useNavigation } from './Navigation'
 
-const Footer = () => {
-  const data = useStaticQuery(graphql`
-    query {
-      sanityFooterPage {
-        _rawTextoDescriptivo
-        redesSociales {
-          _key
-          url
-          icon {
-            alt
-            asset {
-              url
-            }
-          }
-        }
-        urlDona
-        textoBotonDona
-        textoBajoBoton
-        textoSubstack
-        urlSubstack
-      }
-
-      sanitySettingsPage {
-        otrosLinks {
-          _key
-          texto
-          url
-        }
-      }
+function footerCopy(blocks = []) {
+    const lines = blocks.flatMap(block =>
+        (block.children || []).map(span => span.text || '').join('').split('\n')
+    ).map(line => line.trim()).filter(Boolean)
+    // The historical block starts with the location and includes old navigation prompts.
+    const legacy = /^DESDE\s*→/i.test(lines[0] || '')
+    const credit = lines.find(line => /^NT CONTEXTUAL\b/i.test(line))
+        ?.replace(' ← NUESTRA TYPE', '') || 'NT CONTEXTUAL by Nodo™'
+    const nodo = blocks.flatMap(block => block.markDefs || [])
+        .find(mark => /^https?:\/\/(www\.)?nodotypefoundry\.com(\/|$)/i.test(mark.href))?.href
+    return {
+        description: (!legacy && lines[0]) || 'Espacio de reflexión, análisis, cuestionamiento y confrontación. Proyecto editorial independiente, libre de publicidad y trackers que recopilan tus datos.',
+        location: lines.find(line => /^DESDE\s*→/i.test(line)) || 'DESDE → MTY.NL.MX',
+        email: lines.find(line => /CONTEXTUAL\.MX\s*←/i.test(line)) || 'HOLA[@]CONTEXTUAL.MX ← CORREO',
+        credit,
+        nodo: nodo || 'https://nodotypefoundry.com',
     }
-  `);
-
-  return (
-    <FooterContainer>
-      <div className='top'>
-        <div className='iz'>
-          <div className='texto'>
-            <BlockContent blocks={data.sanityFooterPage._rawTextoDescriptivo} />
-          </div>
-
-          <ul className='redes'>
-            {data.sanityFooterPage.redesSociales.map((red) => {
-              return (
-                <li key={red._key} className='red'>
-                  <a href={red.url} rel="noreferrer" target='_blank'>
-                    <img src={red.icon.asset.url} alt={red.icon.alt} />
-                  </a>
-                </li>
-              )
-            })}
-          </ul>
-        </div>
-
-        <div className='de'>
-          {/* <Newsletter data={data} /> */}
-          {data.sanityFooterPage.textoSubstack && (
-            <p>
-              {data.sanityFooterPage.textoSubstack}
-              {data.sanityFooterPage.urlSubstack && (
-                <span>&nbsp;
-                  <a href={data.sanityFooterPage.urlSubstack} target="_blank" rel="noreferrer">
-                    {data.sanityFooterPage.urlSubstack.replace('https://', '')}
-                  </a>
-                </span>
-              )}
-            </p>
-          )}
-        </div>
-      </div>
-
-      <div className='bot'>
-        <div className='iz'>
-          <a href={data.sanityFooterPage.urlDona}>
-            {data.sanityFooterPage.textoBotonDona}
-          </a>
-          <p>{data.sanityFooterPage.textoBajoBoton}</p>
-        </div>
-
-        <div className='de'>
-          <h3 className='meta'>Otros Links</h3>
-          <ul>
-            {data.sanitySettingsPage.otrosLinks.map((link) => {
-              return (
-                <li key={link._key} className='red'>
-                  <a href={link.url} rel="noreferrer" target='_blank'>
-                    {link.texto}
-                  </a>
-                </li>
-              )
-            })}
-          </ul>
-        </div>
-      </div>
-    </FooterContainer>
-  )
 }
 
-const FooterContainer = styled.footer`
-  background-color: var(--gray);
+export default function Footer() {
+    const nav = useNavigation()
+    const copy = footerCopy(nav.footerText || [])
+    return <Base>
+        <Navigation navigation={nav} />
+        <div className="identity">
+            <Identity light fallback={nav.settings.logoBlanco.asset.url} />
+            <p>{copy.description}</p>
+            <p>{copy.location}<br />{copy.email}</p>
+            <p>{copy.credit.endsWith('Nodo™')
+                ? <>{copy.credit.slice(0, -5)}<a href={copy.nodo}>Nodo™</a></>
+                : copy.credit}</p>
+        </div>
+    </Base>
+}
 
-  .top {
-    border-bottom: solid 1px var(--darkgray);
-    display: flex;
+const Base = styled.footer`
+    display: grid;
+    grid-template-columns: 1fr min(40vw, 534px);
+    align-items: center;
+    background: #231F20;
+    color: white;
+    padding: clamp(88px, 7.5vw, 120px) 4.3vw clamp(112px, 10vw, 160px);
+    .identity {
+        font: 400 clamp(18px, 1.55vw, 20px)/1.3 var(--regular);
+        overflow-wrap: anywhere;
 
-    @media (max-width: 680px) {
-      flex-direction: column;
+        p { font: inherit; margin: 30px 4% 0; letter-spacing: normal; }
+        p + p { margin-top: 56px; }
+        p:last-child { margin-top: 28px; }
     }
-
-    .de {
-      width: 50%;
-      padding: 1.33rem;
-
-      a {
-        opacity: .5;
-      }
-
-      a:hover {
-        opacity: 1;
-        text-decoration: underline;
-      }
-
-      @media (max-width: 680px) {
-        width: 100%;
-      }
-    }
-
-    .iz {
-      padding: 1.33rem;
-      width: 50%;
-
-      @media (max-width: 680px) {
-        width: 100%;
-        border-bottom: solid 1px var(--darkgray);
-      }
-
-      .texto {
-        a {
-          color: var(--orange);
+    @media(max-width: 840px) {
+        grid-template-columns: 100%;
+        padding: 64px 32px calc(88px + env(safe-area-inset-bottom));
+        gap: 64px;
+        .identity {
+            max-width: 480px;
+            font-size: 17px;
+            p { margin: 20px 0 0; }
+            p + p { margin-top: 32px; }
         }
-      }
-
-      .redes {
-        margin-top: 2.66rem;
-        display: flex;
-
-        @media (max-width: 680px) {
-          justify-content: center;
-
-          img {
-            width: 25px !important;
-            margin-right: 1.33rem !important;
-          }
-        }
-
-        img {
-          margin-right: 15px;
-          width: 18px;
-        }
-      }
     }
-  }
-
-  .bot {
-    display: flex;
-    padding-bottom: 50px;
-
-    @media (max-width: 680px) {
-      flex-direction: column;
-    }
-
-    .iz {
-      width: 50%;
-      padding: 50px 1.33rem;
-
-      @media (max-width: 680px) {
-        width: 100%;
-        border-bottom: solid 1px var(--darkgray);
-      }
-
-      a {
-        display: inline-block;
-        background-color: var(--orange);
-        color: var(--white);
-        padding: 10px 15px;
-        text-transform: uppercase;
-        font-family: var(--mono);
-        border-radius: 4px;
-        margin-bottom: 1.33rem;
-
-        @media (max-width: 680px) {
-          display: block;
-          text-align: center;
-        }
-      }
-
-      p {
-        max-width: 500px;
-      }
-    }
-
-    .de {
-      width: 50%;
-      padding: 50px 1.33rem;
-
-      @media (max-width: 680px) {
-        width: 100%;
-      }
-
-      h3 {
-        text-transform: uppercase;
-        font-family: var(--mono);
-      }
-
-      ul {
-        margin-top: 1.33rem;
-        width: 100%;
-        display: grid;
-        grid-template-columns: 1fr 1fr;
-        grid-gap: 5px;
-      }
-    }
-  }
 `
-
-export default Footer
