@@ -62,7 +62,7 @@ const Groups = styled.nav`
         font: 400 13px/1.16 var(--mono);
         text-transform: uppercase;
         letter-spacing: .05rem;
-        margin: 0 0 14px 2px;
+        margin: 0 0 14px 0;
     }
     a { display: block; width: fit-content; }
     div { font-size: 24px; }

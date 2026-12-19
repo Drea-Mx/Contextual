@@ -29,11 +29,11 @@ const Mark = styled(Link)`
     font-feature-settings: "ss01" 1;
     letter-spacing: normal;
     &&.dark { color: #231F20; }
-    &&.light { color: #F4F5F0; font-size: min(82px, 6.66vw); margin-inline: auto; }
+    &&.light { color: #F4F5F0; font-size: min(82px, 6.66vw); margin-left: auto; }
     .word { letter-spacing: -.0205em; margin: 0 .14em 0 .10em; }
     img { width: 100%; height: auto; }
     @media (max-width: 840px) {
         font-size: 20.5px;
-        &&.light { font-size: min(80px, calc((100vw - 64px) / 6)); }
+        &&.light { margin-left: 0; font-size: min(80px, calc((100vw - 2 * var(--edge)) / 6)); }
     }
 `

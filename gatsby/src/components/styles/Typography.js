@@ -40,6 +40,7 @@ export const Typography = createGlobalStyle`
 }
 
 :root {
+    --edge: max(20px, 5.5vw);
     --mono: 'Roboto Mono', monospace;
     --regular: 'NT Contextual', sans-serif;
     --italic: 'NT Contextual Italic', sans-serif;

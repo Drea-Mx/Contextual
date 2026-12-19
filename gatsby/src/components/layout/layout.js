@@ -17,7 +17,6 @@ export default function Layout({ children }) {
 
 const Site = styled.div`
     --masthead: 68px;
-    --edge: 5.5vw;
     @media (max-width: 840px) { --masthead: 64px; }
     /* Existing templates already reserve 60px. */
     > main { padding-top: calc(var(--masthead) - 60px); }

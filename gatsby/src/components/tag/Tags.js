@@ -14,7 +14,7 @@ const Tags = ( {data: { tag, proyectos }, label = 'Etiqueta', responsiveListing 
       function handleResize() {
         if (!containerRef.current) return;
         const w = containerRef.current.offsetWidth;
-        const compact = responsiveListing && w < 640;
+        const compact = w < 640;
         setGrid({ columnWidth: Math.max(1, Math.floor(w / (compact ? 1 : 4))), singleColumn: compact });
       }
       handleResize();
@@ -41,12 +41,24 @@ const Tags = ( {data: { tag, proyectos }, label = 'Etiqueta', responsiveListing 
 
 const ProyectosContainer = styled(XMasonry)`
     width: 100%;
+    @media (max-width: 639px) {
+        > .xblock-static { min-width: 100%; max-width: 100%; }
+    }
 `
 
 const CategoriasContainer = styled.div`
     width: 100%;
     position: relative;
     padding-top: 60px;
+    && .xmasonry {
+        > .xblock { max-width: 100%; }
+        /* Keep the half-gutter on cards, not twice at the viewport edge. */
+        @media (min-width: 640px) { margin-inline: calc(var(--edge) - 1.33rem); }
+        @media (max-width: 639px) {
+            article:not(.destacado), .sinThumbnail, .destacado .texto { padding-inline: var(--edge); }
+        }
+        width: auto;
+    }
     article {
         padding: 1.33rem 1.33rem 2.66rem 1.33rem;
         .icon { display: none; }

@@ -87,6 +87,7 @@ const Proyectos = ({data,query}) => {
 
           </ResultContainer>
           <ProyectosContainer
+              data-home={query ? undefined : ""}
               ref={masonry}
               style={!query ? { '--mobile-header': (data.sanitySettingsPage?.navSize ?? 60) + 'px' } : undefined}
               targetBlockWidth={query ? searchWidth : homeTarget}
@@ -118,9 +119,23 @@ const Container = styled.div`
 const ResultContainer = styled.div`
     border-bottom: solid 1px black;
 `
-const ProyectosContainer = styled(XMasonry)`
+// Keep the historical column thresholds on the full listing width.
+// XMasonry still measures and places the cards inside the inset area.
+class HomeMasonry extends XMasonry {
+    getColumnsNumber(width) {
+        return super.getColumnsNumber(this.container?.parentElement?.clientWidth || width)
+    }
+}
+
+const ProyectosContainer = styled(HomeMasonry)`
     width: 100%;
     margin-bottom: 100px;
+    > .xblock { max-width: 100%; }
+    /* Large cards already provide 12px per side. */
+    &[data-home] {
+        margin-inline: calc(var(--edge) - 12px);
+        width: auto;
+    }
     /* Below 1.5 target widths XMasonry fits exactly one column. Bound
        its server-rendered 400/800px blocks before the first measurement.
        Search has no server-rendered cards. */
@@ -200,7 +215,7 @@ const ProyectosContainer = styled(XMasonry)`
         }
         &.circulo .image, &.redondeado .image { margin-inline: auto; }
         @media (max-width: 650px) {
-            padding: 0 16px 33px;
+            padding: 0 12px 33px;
             --title: clamp(24px, var(--headline-4), 26px);
             &[data-scale='small'] { --title: clamp(20px, var(--headline-4), 22px); }
             &[data-scale='large'] {

@@ -1,13 +1,13 @@
-import { navigationSurface } from '../components/EditorialHeading'
+import ArticleInfo from '../components/ArticleInfo'
 import Related from '../components/Related';
-import { graphql, Link } from 'gatsby'
+import { graphql } from 'gatsby'
 import Layout from '../components/layout/layout'
-import React, { useState } from 'react'
+import React from 'react'
 import { GatsbyImage, getImage } from "gatsby-plugin-image"
 import styled from 'styled-components';
 import Parser from 'html-react-parser';
 import Modules from '../components/modules/Modules';
-import ProgressBar from "react-progressbar-on-scroll";
+
 import Seo from "../components/layout/seo"
 
 // Match the visible photo inside the half-width, height-constrained cover.
@@ -53,7 +53,7 @@ function PodcastCover({ articulo, publicationDate, player }) {
     );
 }
 
-export default function SinglePostPage({ data: { articulo, sanitySettingsPage, related }, pageContext: { authorPaths = {}, relatedIds = [] } = {} }) {
+export default function SinglePostPage({ data: { articulo, sanitySettingsPage, related }, pageContext: { slug, authorPaths = {}, relatedIds = [] } = {} }) {
 
 
     let dt = new Date(articulo.fecha)
@@ -92,7 +92,7 @@ export default function SinglePostPage({ data: { articulo, sanitySettingsPage, r
     );
     const publicationDate = `${n(dia)}.${n(month)}.${n(year)}`;
 
-      const [bar, setBar] = useState(false);
+
 
     return (
         <Layout>
@@ -170,65 +170,8 @@ export default function SinglePostPage({ data: { articulo, sanitySettingsPage, r
                     }
 
                 </ArticleBody>
+                <ArticleInfo key={slug} article={articulo} slug={slug} date={publicationDate} paths={authorPaths} />
                 <Related key={relatedIds.join(",")} posts={related.nodes} ids={relatedIds} />
-                <div className={bar ? 'cortinilla open' : 'cortinilla'}>
-                    <div className='bar'>
-                        <BarProgress
-                            color="#000000"
-                            gradient={false}
-                            height={5}
-                        />
-                    </div>
-                    <button
-                        className="top"
-                        type="button"
-                        aria-expanded={bar}
-                        aria-controls="article-info"
-                        aria-label="+ Información del artículo"
-                        onClick={() => setBar(open => !open)}
-                    >
-                        + Info
-                        <img src="/arrowDown.svg" width="15" alt="" aria-hidden="true" />
-                    </button>
-                    <div id="article-info" className="bot" inert={bar ? undefined : ''}>
-                        <div className='cont'>
-                            <div className='left'>
-                                {articulo.autor.length > 0 && (
-                                    <div className='autores'>
-                                        <p className="meta">Autoría</p>
-                                        {articulo.autor.map(autor => (
-                                            <div className="author" key={autor._id}>
-                                                {authorPaths[autor._id] ? (
-                                                    <Link to={authorPaths[autor._id]}>{autor.title}</Link>
-                                                ) : autor.title}
-                                                {autor.descripcionAutor?.trim() && (
-                                                    <p className='author-bio'>{autor.descripcionAutor}</p>
-                                                )}
-                                            </div>
-                                        ))}
-                                    </div>
-                                )}
-                                <p className='meta'>
-                                    <time dateTime={articulo.fecha}>{publicationDate}</time> ← PUBLICADO
-                                </p>
-                            </div>
-                            <div className='der'>
-                                {articulo.categoria && <div>
-                                    <p className="meta">Formato</p>
-                                    <Link to={`/categorias/${articulo.categoria.slug.current}`}>{articulo.categoria.title}</Link>
-                                </div>}
-                                {!!articulo.tags?.length && <div>
-                                    <p className="meta">Etiquetas</p>
-                                    <ul>
-                                        {articulo.tags.map(tag => (
-                                            <li key={tag._id}><Link to={`/etiquetas/${tag.slug.current}`}>{tag.title}</Link></li>
-                                        ))}
-                                    </ul>
-                                </div>}
-                            </div>
-                        </div>
-                    </div>
-                </div>
             </ProjectContainer>
 
         </Layout>
@@ -241,92 +184,6 @@ const ProjectContainer = styled.section`
         --image-header: ${({ $navSize }) => $navSize ?? 60}px;
     }
     position: relative;
-    .cortinilla.open {
-        top: auto !important;
-        bottom: 0 !important;
-    }
-    .cortinilla {
-        position: fixed;
-        top: calc(100% - 50px);
-        bottom: auto;
-        left: 0;
-        width: 100vw;
-        z-index: 999;
-        background-color: white;
-        transition: all 350ms ease-in-out;
-        .bar {
-            position: absolute;
-            inset: 0 0 auto;
-            pointer-events: none;
-            border-top: solid 1px black;
-            div {
-                position: absolute !important;
-                top: 0;
-                bottom: auto;
-                transition: all 300ms ease-in-out;
-            }
-        }
-        .top {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            white-space: nowrap;
-            img {
-                width: 15px;
-                height: auto;
-                flex-shrink: 0;
-                pointer-events: none;
-            }
-            &[aria-expanded="false"] img { transform: rotate(180deg); }
-            width: 100%;
-            height: 50px;
-            padding: 0 20px;
-            font: 400 1rem/1.4 var(--regular);
-            text-align: left;
-            color: inherit;
-            background: transparent;
-            &:focus-visible {
-                outline: 2px solid currentColor;
-                outline-offset: -6px;
-            }
-            @media (hover: hover) {
-                &:hover { color: #FA4717; }
-            }
-        }
-        .bot {
-            ${navigationSurface}
-            border-top: 1px solid #D1D1D1;
-            max-height: calc(100vh - var(--image-header) - 52px);
-            max-height: calc(100dvh - var(--image-header) - 52px);
-            overflow-y: auto;
-            overscroll-behavior: contain;
-            .cont {
-                padding: 1.33rem;
-                padding-bottom: calc(1.33rem + env(safe-area-inset-bottom));
-                display: grid;
-                grid-template-columns: 1fr 1fr;
-                gap: 1.33rem;
-                @media (max-width: 680px) { grid-template-columns: 1fr; }
-            }
-            .autores, .der {
-                display: grid;
-                align-content: start;
-                gap: 1.33rem;
-            }
-            .autores { margin-bottom: 1.33rem; gap: 12px; }
-            .author-bio { margin-top: 8px; max-width: 650px; }
-            .der .meta { margin-bottom: 12px; }
-            ul { display: flex; flex-wrap: wrap; gap: 12px 24px; list-style: none; }
-            a { display: inline-block; }
-            @media (max-width: 680px) {
-                a { padding: 10px 0; }
-                ul { row-gap: 0; }
-                .autores, .der { gap: 8px; }
-                .der .meta { margin-bottom: 0; }
-            }
-        }
-    }
-
     .container {
         .text {
             img {
@@ -408,13 +265,14 @@ const ProjectContainer = styled.section`
                 width: 50%;
                 @media (max-width: 650px) {
                     width: 100%;
-                    padding: 0 1.33rem 1.33rem;
+                    padding: 0 var(--edge) 1.33rem;
                 }
                 p {
                     letter-spacing: 2px;
                     font-family: var(--mono);
                 }
                 .fecha {
+                    @media (min-width: 651px) { margin-right: calc(var(--edge) - 50px); }
                     padding-top: 2.66rem;
                     padding-bottom: 2.66rem;
                     display: flex;
@@ -479,7 +337,7 @@ const ProjectContainer = styled.section`
             }
         }
         .coverMov {
-            padding: 1.33rem;
+            padding: 1.33rem var(--edge);
             h2 {
                 margin-bottom: 1.33rem;
                 line-height: 108%;
@@ -523,7 +381,7 @@ const ProjectContainer = styled.section`
             --typographic-header: ${({ $navSize }) => $navSize ?? 60}px;
         }
         @media (max-width: 650px) {
-            --typographic-inset: 1.33rem;
+            --typographic-inset: var(--edge);
             --typographic-intro-gap: 2rem;
         }
 
@@ -550,6 +408,7 @@ const ProjectContainer = styled.section`
             min-width: 0;
         }
         .fecha {
+            @media (min-width: 651px) { margin-inline: calc(var(--edge) - 50px); }
             align-self: start;
             display: flex;
             justify-content: space-between;
@@ -596,7 +455,7 @@ const ProjectContainer = styled.section`
             --podcast-header: ${({ $navSize }) => $navSize ?? 60}px;
         }
         @media (max-width: 650px) {
-            --podcast-inset: 1.33rem;
+            --podcast-inset: var(--edge);
         }
 
         .hero {
@@ -609,6 +468,7 @@ const ProjectContainer = styled.section`
             background: var(--gray);
         }
         .fecha {
+            @media (min-width: 651px) { margin-inline: calc(var(--edge) - 50px); }
             align-self: start;
             display: flex;
             justify-content: space-between;
@@ -657,16 +517,9 @@ const ProjectContainer = styled.section`
 
 `
 
-const BarProgress = styled(ProgressBar)`
-    position: absolute;
-    top: 0;
-    bottom: auto;
-`
-
-
 const ArticleBody = styled.div`
-    padding-bottom: 64px;
-    @media (max-width: 680px) { padding-bottom: 48px; }
+    padding-bottom: 56px;
+    @media (max-width: 680px) { padding-bottom: 40px; }
 `
 
 const LinksReferencia = styled.section`
@@ -674,7 +527,7 @@ const LinksReferencia = styled.section`
     margin-top: 32px;
     padding: 20px 20px 0;
     .linksCont {
-        width: 350px;
+        max-width: 350px;
         margin: 0 auto;
         ul {
             li {
@@ -745,6 +598,7 @@ export const query = graphql`
                 title
                 _id
                 descripcionAutor
+                editorialBio
             }
             seo {
                 title
