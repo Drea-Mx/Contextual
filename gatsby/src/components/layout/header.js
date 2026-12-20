@@ -10,6 +10,19 @@ export default function Header() {
     const dialog = useRef(null)
     const [open, setOpen] = useState(false)
 
+    const [inputMode, setInputMode] = useState(null)
+
+    useEffect(() => {
+        const keyboard = () => setInputMode('keyboard')
+        const pointer = event => setInputMode(event.pointerType)
+        window.addEventListener('keydown', keyboard, true)
+        window.addEventListener('pointerdown', pointer, true)
+        return () => {
+            window.removeEventListener('keydown', keyboard, true)
+            window.removeEventListener('pointerdown', pointer, true)
+        }
+    }, [])
+
     useEffect(() => {
         const bar = header.current
         let last = window.scrollY
@@ -45,14 +58,14 @@ export default function Header() {
             <nav aria-label="Principal">
                 <Explore items={navigation.items} />
             </nav>
-            <Toggle ref={trigger} aria-label="Abrir menú" aria-haspopup="dialog"
+            <Toggle data-input={inputMode} ref={trigger} aria-label="Abrir menú" aria-haspopup="dialog"
                 aria-expanded={open} aria-controls="menu" onClick={() => setOpen(true)}>[+]</Toggle>
         </Bar>
         <Panel id="menu" ref={dialog} aria-label="Menú de navegación"
             onCancel={event => { event.preventDefault(); close() }}
             onClick={event => { if (event.target.closest('a')) close() }}>
             {open && <>
-                <Toggle aria-label="Cerrar menú" onClick={close}>[-]</Toggle>
+                <Toggle data-input={inputMode} aria-label="Cerrar menú" onClick={close}>[-]</Toggle>
                 <Navigation navigation={navigation} />
             </>}
         </Panel>
@@ -67,6 +80,8 @@ const Toggle = styled.button`
     height: 44px;
     font: 400 22px/1 var(--regular);
     color: inherit;
+    &[data-input='keyboard']:focus { outline: 2px solid currentColor; outline-offset: 3px; }
+    &[data-input='touch']:focus { outline: none; }
     @media(max-width: 840px) { font-size: 21px; }
 `
 
