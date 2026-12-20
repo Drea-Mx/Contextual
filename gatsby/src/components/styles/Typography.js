@@ -1,44 +1,6 @@
 import { createGlobalStyle } from 'styled-components';
 
-import rowoff from '../../assets/fonts/RobotoMono-Regular.woff';
-import rowoff2 from '../../assets/fonts/RobotoMono-Regular.woff2';
-import rottf from '../../assets/fonts/RobotoMono-Regular.ttf';
-
-import ntwoff from '../../assets/fonts/NTContextual-Regular.woff';
-import ntwoff2 from '../../assets/fonts/NTContextual-Regular.woff2';
-
-import ntitwoff from '../../assets/fonts/NTContextual-Italic.woff';
-import ntitwoff2 from '../../assets/fonts/NTContextual-Italic.woff2';
-
-
 export const Typography = createGlobalStyle`
-@font-face {
-    font-family: 'Roboto Mono';
-    src: url('${rowoff2}') format('woff2'),
-        url('${rowoff}') format('woff'),
-        url('${rottf}') format('truetype');
-    font-weight: normal;
-    font-style: normal;
-    font-display: swap;
-}
-@font-face {
-    font-family: 'NT Contextual';
-    src: url('${ntwoff2}') format('woff2'),
-        url('${ntwoff}') format('woff');
-    font-weight: normal;
-    font-style: normal;
-    font-display: swap;
-}
-
-@font-face {
-    font-family: 'NT Contextual Italic';
-    src: url('${ntitwoff2}') format('woff2'),
-        url('${ntitwoff}') format('woff');
-    font-weight: normal;
-    font-style: italic;
-    font-display: swap;
-}
-
 :root {
     --edge: max(20px, 5.5vw);
     --mono: 'Roboto Mono', monospace;
