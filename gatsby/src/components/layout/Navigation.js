@@ -44,7 +44,7 @@ export default function Navigation({ navigation }) {
         <section>
             <h2>Contextual</h2>
             <Link to="/archivo/">Archivo</Link>
-            <Link to="/manifesto/">Manifiesto</Link>
+            <Link to="/manifiesto/">Manifiesto</Link>
             {donate && <a href={donate}>Donaciones</a>}
         </section>
         <div>
