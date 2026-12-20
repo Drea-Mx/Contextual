@@ -1,3 +1,6 @@
+// Keep font faces registered across hydration and Gatsby route changes.
+require('./src/components/styles/fonts.css')
+
 // Gatsby restores scroll before XMasonry has measured the returning list.
 exports.shouldUpdateScroll = ({ routerProps: { location }, getSavedScrollPosition }) => {
     if (location.hash) return true
