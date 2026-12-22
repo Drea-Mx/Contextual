@@ -1,3 +1,4 @@
+import FullBleed from '../components/FullBleed'
 import ArticleInfo from '../components/ArticleInfo'
 import Related from '../components/Related';
 import { graphql } from 'gatsby'
@@ -53,7 +54,7 @@ function PodcastCover({ articulo, publicationDate, player }) {
     );
 }
 
-export default function SinglePostPage({ data: { articulo, sanitySettingsPage, related }, pageContext: { slug, authorPaths = {}, relatedIds = [] } = {} }) {
+export default function SinglePostPage({ data: { articulo, sanitySettingsPage, related }, pageContext: { bleed, slug, authorPaths = {}, relatedIds = [] } = {} }) {
 
 
     let dt = new Date(articulo.fecha)
@@ -81,7 +82,7 @@ export default function SinglePostPage({ data: { articulo, sanitySettingsPage, r
     const player = podcast && podcastPlayer(modules[0]);
     const coverImage = getImage(articulo.imagenDeCover?.asset);
     const portraitCover = articulo.cover === 'conThumbnail' && coverImage?.height > coverImage?.width;
-    const typographicCover = articulo.cover === 'sinThumbnail';
+    const typographicCover = articulo.cover === 'sinThumbnail' || (articulo.cover === 'fullBleedEditorial' && !bleed);
     const coverTitle = (
         <>
             <h1 className='headline-2'>{articulo.title}</h1>
@@ -95,14 +96,14 @@ export default function SinglePostPage({ data: { articulo, sanitySettingsPage, r
 
 
     return (
-        <Layout>
+        <Layout bleed={bleed}>
             <Seo title={articulo.seo.title} description={articulo.seo.description} image={articulo.seo.image.asset.url} />
             <ProjectContainer $navSize={sanitySettingsPage?.navSize}>
-                {podcast ? (
+                {bleed ? <FullBleed article={articulo} paths={authorPaths} photo={bleed} /> : podcast ? (
                     <PodcastCover articulo={articulo} publicationDate={publicationDate} player={player} />
                 ) : (
                 <div
-                    className={`container ${articulo.cover}`}
+                    className={`container ${articulo.cover === 'fullBleedEditorial' ? 'sinThumbnail' : articulo.cover}`}
                     data-palette={typographicCover ? articulo.typographicCoverPalette : undefined}
                     data-height={typographicCover ? articulo.typographicCoverHeight : undefined}
                 >
@@ -571,7 +572,7 @@ export const query = graphql`
         articulo: sanityArticulosPage(slug: {
 		current: {eq: $slug} }){
             title
-            cover
+            cover: articleCover
             typographicCoverPalette
             typographicCoverHeight
             typographicCoverComposition

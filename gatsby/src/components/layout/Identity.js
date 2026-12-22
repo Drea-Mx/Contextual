@@ -28,7 +28,7 @@ const Mark = styled(Link)`
     font: 400 25.6px/1 var(--regular);
     font-feature-settings: "ss01" 1;
     letter-spacing: normal;
-    &&.dark { color: #231F20; }
+    &&.dark { color: var(--identity-color, #231F20); }
     &&.light { color: #F4F5F0; font-size: min(82px, 6.66vw); margin-left: auto; }
     .word { letter-spacing: -.0205em; margin: 0 .14em 0 .10em; }
     img { width: 100%; height: auto; }
