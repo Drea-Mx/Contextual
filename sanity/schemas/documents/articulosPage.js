@@ -29,6 +29,9 @@ export default {
             name: 'imagenDeCover',
             title: 'Imagen de Cover',
             type: 'imageType',
+            validation: Rule => Rule.custom((image, { document }) =>
+                document?.cover !== 'fullBleedEditorial' || !!image?.asset?._ref ||
+                'Selecciona una imagen para Full Bleed Editorial.'),
         },
         {
             name: 'fecha',
@@ -60,6 +63,21 @@ export default {
             name: 'cover',
             title: 'Cover',
             type: 'coverObject',
+        },
+        {
+            name: 'fullBleedContrast',
+            title: 'Contraste',
+            type: 'string',
+            hidden: ({ document }) => document?.cover !== 'fullBleedEditorial',
+            initialValue: 'auto',
+            description: 'Automático si se deja sin seleccionar.',
+            options: {
+                list: [
+                    { title: 'Automático', value: 'auto' },
+                    { title: 'Blanco', value: 'blanco' },
+                    { title: 'Negro', value: 'negro' },
+                ],
+            },
         },
         {
             name: 'typographicCoverPalette',

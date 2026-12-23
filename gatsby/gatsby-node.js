@@ -12,6 +12,9 @@ async function turnPostsIntoPages({graphql, actions, reporter}) {
               _id
               title
               fecha
+              cover: articleCover
+              fullBleedContrast
+              imagenDeCover { crop { left right top bottom } hotspot { x y width height } asset { url } }
               tags { _id }
               postRelacionados { _id }
               autor { _id }
@@ -58,12 +61,19 @@ async function turnPostsIntoPages({graphql, actions, reporter}) {
   }
 
   const recommend = require('./scripts/related')(data.articulos.nodes);
-  data.articulos.nodes.forEach((articulo) => {
+  const { prepare } = require('./scripts/bleed')
+  for (const articulo of data.articulos.nodes) {
+      const slug = articulo.slug.current
+      let bleed
+      if (articulo.cover === 'fullBleedEditorial' && articulo.imagenDeCover?.asset?.url) {
+          const mode = ['blanco', 'negro'].includes(articulo.fullBleedContrast) ? articulo.fullBleedContrast : 'auto'
+          bleed = { ...await prepare(articulo.imagenDeCover), mode }
+      }
       actions.createPage({
-          // url forths new page
-          path: `/contenido/${articulo.slug.current}`,
+          path: `/contenido/${slug}`,
           component: articuloTemplate,
           context: {
+              ...(bleed && { bleed }),
               language: 'es',
               relatedIds: recommend(articulo),
               slug: articulo.slug.current,
@@ -74,7 +84,7 @@ async function turnPostsIntoPages({graphql, actions, reporter}) {
               ),
           }
       })
-  });
+  }
 }
 
 
@@ -225,6 +235,8 @@ exports.createSchemaCustomization = ({ actions }) => {
       quotationMarks: String
     }
     type SanityArticulosPage implements Node {
+      articleCover: String
+      fullBleedContrast: String
       typographicCoverPalette: String
       typographicCoverHeight: String
       typographicCoverComposition: String
@@ -243,6 +255,13 @@ exports.createResolvers = ({ createResolvers }) => {
       },
     },
     SanityArticulosPage: {
+      // Listings use cover as a thumbnail class and for masonry sizing.
+      cover: {
+        resolve: source => source.cover === 'fullBleedEditorial' ? 'conThumbnail' : source.cover,
+      },
+      articleCover: {
+        resolve: source => source.cover,
+      },
       moduleArray: {
         resolve(source, args, context, info) {
           const modules = source.moduleArray || []

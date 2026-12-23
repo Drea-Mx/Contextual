@@ -3,7 +3,7 @@ import styled from 'styled-components'
 import Identity from './Identity'
 import Navigation, { Explore, useNavigation } from './Navigation'
 
-export default function Header() {
+export default function Header({ overlay }) {
     const navigation = useNavigation()
     const header = useRef(null)
     const trigger = useRef(null)
@@ -25,16 +25,27 @@ export default function Header() {
 
     useEffect(() => {
         const bar = header.current
+        const cover = overlay && document.querySelector('[data-cover-photo]')
+        function syncSurface() {
+            if (cover) bar.classList.toggle('solid', cover.getBoundingClientRect().bottom < bar.offsetHeight)
+        }
+        syncSurface()
+        const observer = cover && new ResizeObserver(syncSurface)
+        if (cover) observer.observe(cover)
         let last = window.scrollY
         function scroll() {
+            syncSurface()
             const top = Math.max(0, Math.min(window.scrollY, document.documentElement.scrollHeight - window.innerHeight))
             if (top > 0 && Math.abs(top - last) < 5) return
             bar.classList.toggle('away', top > bar.offsetHeight && top > last && !dialog.current.open)
             last = top
         }
         window.addEventListener('scroll', scroll, { passive: true })
-        return () => window.removeEventListener('scroll', scroll)
-    }, [])
+        return () => {
+            observer?.disconnect()
+            window.removeEventListener('scroll', scroll)
+        }
+    }, [overlay])
 
     useEffect(() => {
         if (!open) return
@@ -53,7 +64,7 @@ export default function Header() {
     }
 
     return <>
-        <Bar ref={header} onFocus={() => header.current.classList.remove('away')}>
+        <Bar data-overlay={overlay || undefined} ref={header} onFocus={() => header.current.classList.remove('away')}>
             <Identity fallback={navigation.settings.logoNegro.asset.url} />
             <nav aria-label="Principal">
                 <Explore items={navigation.items} />
@@ -100,6 +111,12 @@ const Bar = styled.header`
     nav { display: flex; align-items: center; gap: 24px; }
     a { display: flex; align-items: center; min-height: 44px; }
 
+    &[data-overlay]:not(.solid) {
+        background: transparent;
+        color: var(--ink);
+        --identity-color: var(--ink);
+        img { filter: var(--logo-filter); }
+    }
     &.away { transform: translateY(-100%); }
     @media (prefers-reduced-motion: no-preference) { transition: transform 250ms ease; }
     @media (max-width: 840px) {
