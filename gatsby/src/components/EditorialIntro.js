@@ -2,17 +2,18 @@ import React from 'react'
 import { Link } from 'gatsby'
 import styled from 'styled-components'
 
-function Byline({ article, paths = {} }) {
+function Byline({ article, paths = {}, publicationDate }) {
     const authors = (article.autor || []).filter(a => a?.title?.trim())
     const minutes = Number(article.lecturaDeXMinutos)
     const timed = Number.isFinite(minutes) && minutes > 0
-    if (!authors.length && !timed) return null
+    if (!authors.length && !timed && !publicationDate) return null
     return <p className="meta byline">
                 {authors.length > 0 && <>Por {authors.map((a,i) => <React.Fragment key={a._id}>
                     {i > 0 && ', '}{paths[a._id] ? <Link to={paths[a._id]}>{a.title}</Link> : a.title}
                 </React.Fragment>)}</>}
                 {authors.length > 0 && timed && ' / '}
                 {timed && <>Lectura de {minutes} min.</>}
+                {publicationDate && <span className="publication-date">{publicationDate}</span>}
             </p>
 }
 
@@ -20,12 +21,12 @@ function topic(item, group) {
     return item.slug?.current ? <Link to={`/${group}/${item.slug.current}`}>{item.title}</Link> : item.title
 }
 
-export default function EditorialIntro({ article, paths }) {
+export default function EditorialIntro({ article, paths, publicationDate }) {
     const tags = (article.tags || []).filter(t => t?.title?.trim())
     const format = article.categoria
     return <Intro>
         {article.headline?.trim() && <p className="intro">{article.headline}</p>}
-        <Byline article={article} paths={paths} />
+        <Byline article={article} paths={paths} publicationDate={publicationDate} />
         {(!!format?.title?.trim() || tags.length > 0) && <div className="meta topics">
             {format?.title?.trim() && <div className="format">{topic(format,'categorias')}</div>}
             {tags.map(tag => <div key={tag._id}>{topic(tag,'etiquetas')}</div>)}
@@ -68,6 +69,7 @@ const Intro = styled.div`
             overflow-wrap: anywhere;
         }
         .intro { font: 400 22px/1.3 var(--regular); }
+        .publication-date { display: block; }
         .byline + .topics { margin-top: 16px; }
         .intro + * { margin-top: 24px; }
         .topics { display: grid; gap: 2px; }
