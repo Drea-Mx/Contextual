@@ -1,3 +1,4 @@
+import EditorialIntro from '../components/EditorialIntro'
 import FullBleed from '../components/FullBleed'
 import ArticleInfo from '../components/ArticleInfo'
 import Related from '../components/Related';
@@ -124,13 +125,13 @@ export default function SinglePostPage({ data: { articulo, sanitySettingsPage, r
                         <div className='text'>
                             <div className='data'>
                                 <p className='fecha meta'>
-                                    <span>{articulo.categoria.title}</span>
+                                    <span>{articulo.categoria?.title}</span>
                                     <span>{publicationDate}</span>
                                 </p>
                                 {typographicCover ? <div className='cover-title'>{coverTitle}</div> : coverTitle}
                                 <p className='lectura meta'>
                                     POR 
-                                        {articulo.autor.map(( autor ) => {
+                                        {articulo.autor?.map(( autor ) => {
                                             return (
                                                 <span key={autor._id} className='autorDesc'> {autor.title} <span className='slash'>/</span> </span>
                                             )
@@ -141,10 +142,20 @@ export default function SinglePostPage({ data: { articulo, sanitySettingsPage, r
                         </div>
 
                     </div>
-                    <div className='coverMov'>
-                        <h2 className='headline-4'>{articulo.headline}</h2>
-                        <p className='lectura'>{`Lectura de ${articulo.lecturaDeXMinutos} min.`}</p>
-                    </div>
+                    {articulo.cover === 'conThumbnail' ? (
+                        <div className="thumbnail-intro">
+                            <EditorialIntro
+                                article={articulo}
+                                paths={authorPaths}
+                                publicationDate={articulo.fecha && Number.isFinite(dt.getTime()) ? publicationDate : undefined}
+                            />
+                        </div>
+                    ) : (
+                        <div className='coverMov'>
+                            <h2 className='headline-4'>{articulo.headline}</h2>
+                            <p className='lectura'>{`Lectura de ${articulo.lecturaDeXMinutos} min.`}</p>
+                        </div>
+                    )}
                 </div>
 
                 )}
@@ -335,6 +346,16 @@ const ProjectContainer = styled.section`
                         display: none;
                     }
                 }
+            }
+        }
+        .thumbnail-intro { display: none; }
+        @media (max-width: 650px) {
+            .hero .text .fecha { display: none; }
+            .hero .text { padding-top: 28px; }
+            .thumbnail-intro { display: block; }
+            /* The incoming module owns the entire gap below the rule. */
+            &:has(.thumbnail-intro > :not(:empty)) + div > div:first-child > [data-rhythm]:first-child {
+                padding-top: 40px;
             }
         }
         .coverMov {
